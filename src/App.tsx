@@ -21,6 +21,11 @@ import FilmsView from './pages/FilmsView';
 import SearchView from './pages/SearchView';
 import AboutView from './pages/AboutView';
 
+export interface QueueEntry {
+  item: Mezmur | SpiritualFilm;
+  type: 'mezmur' | 'film';
+}
+
 export default function App() {
   const { user } = useAuth();
 
@@ -163,13 +168,38 @@ export default function App() {
     fetch(`/api/${type === 'mezmur' ? 'mezmur' : 'films'}/${item.id}/view`, { method: 'POST' }).catch(() => {});
   };
 
+  // "Play all": a list played one after another (cleared when something else is opened or the player closes).
+  const [queue, setQueue] = useState<{ entries: QueueEntry[]; index: number } | null>(null);
+
+  const playQueueAt = (entries: QueueEntry[], index: number) => {
+    const entry = entries[index];
+    if (!entry) return;
+    setQueue({ entries, index });
+    openMedia(entry.item, entry.type, entry.type === 'mezmur' ? mezmurs : films);
+  };
+
+  const handlePlayAll = (entries: QueueEntry[]) => {
+    if (entries.length) playQueueAt(entries, 0);
+  };
+
+  const handleQueueStep = (step: 1 | -1) => {
+    if (queue) playQueueAt(queue.entries, queue.index + step);
+  };
+
   const handleCloseMedia = () => {
     setActiveMedia(null);
+    setQueue(null);
     window.history.replaceState(null, '', '/');
   };
 
-  const handlePlayMezmur = (m: Mezmur) => openMedia(m, 'mezmur', mezmurs);
-  const handlePlayFilm = (f: SpiritualFilm) => openMedia(f, 'film', films);
+  const handlePlayMezmur = (m: Mezmur) => {
+    setQueue(null);
+    openMedia(m, 'mezmur', mezmurs);
+  };
+  const handlePlayFilm = (f: SpiritualFilm) => {
+    setQueue(null);
+    openMedia(f, 'film', films);
+  };
 
   const handleSelectMedia = (item: Mezmur | SpiritualFilm, type: 'mezmur' | 'film') => {
     if (type === 'mezmur') {
