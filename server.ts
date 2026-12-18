@@ -22,7 +22,7 @@ import {
 } from "./src/types";
 import { matchMezmurSearch, matchFilmSearch } from "./src/utils/searchHelper";
 import { createStorage } from "./server/storage";
-import { ChatInputError, generateReply, isChatEnabled, keepKnownReferences, parseAudio, parseConversation, transcribeAudio } from "./server/chatbot";
+import { ChatInputError, draftCatalogEntry, generateReply, isChatEnabled, keepKnownReferences, parseAudio, parseConversation, transcribeAudio } from "./server/chatbot";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -958,6 +958,30 @@ app.get("/api/admin/youtube-info", requireAdmin, async (req, res) => {
   } catch (error) {
     console.error("YouTube lookup failed:", error);
     res.status(502).json({ error: "Could not reach YouTube. Please try again." });
+  }
+});
+
+// Adding a video: let the assistant draft bilingual titles, descriptions and a category for the admin to review.
+app.post("/api/admin/draft-entry", requireAdmin, async (req, res) => {
+  if (!isChatEnabled()) {
+    res.status(503).json({ error: "The AI assistant is not configured (GEMINI_API_KEY is missing)." });
+    return;
+  }
+  const kind = req.body?.kind === "film" ? "film" : "mezmur";
+  const videoTitle = String(req.body?.videoTitle || "").trim().slice(0, 300);
+  const channel = String(req.body?.channel || "").trim().slice(0, 200);
+  if (!videoTitle) {
+    res.status(400).json({ error: "A video title is required." });
+    return;
+  }
+  const categories = db.categories
+    .filter(c => c.type === kind || c.type === "both")
+    .map(c => ({ id: c.id, nameEnglish: c.nameEnglish }));
+  try {
+    res.json(await draftCatalogEntry({ videoTitle, channel, kind }, categories));
+  } catch (error) {
+    console.error("Catalog draft failed:", error);
+    res.status(502).json({ error: "The assistant could not draft this entry. Please fill it in by hand." });
   }
 });
 
