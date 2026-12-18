@@ -263,6 +263,9 @@ export interface CatalogDraft {
   descriptionEnglish: string;
   category: string;
   language: 'Amharic' | 'English' | "Ge'ez";
+  creatorAmharic: string;
+  creatorEnglish: string;
+  looksOrthodox: boolean;
 }
 
 /** Drafts bilingual titles, descriptions and a category from a YouTube title, for an admin to check and edit. */
@@ -285,7 +288,9 @@ export async function draftCatalogEntry(
           '- titleEnglish: the transliterated title followed by an English translation in parentheses, e.g. "Kidane Mihret (Covenant of Mercy)".',
           '- descriptionAmharic and descriptionEnglish: one short sentence each, saying only what the title makes clear. Never invent facts, dates, singers or events.',
           `- category: the best id from: ${categories.map(c => `${c.id} (${c.nameEnglish})`).join(', ')}.`,
-          '- language: the language the title suggests the content is in.'
+          '- language: the language the title suggests the content is in.',
+          `- creatorAmharic and creatorEnglish: the ${input.kind === 'mezmur' ? 'singer or choir' : 'producer'} only if the title names them (keep titles like ዘማሪ / Zemari, ዲያቆን / Deacon), otherwise empty strings.`,
+          '- looksOrthodox: false if this does not look like Ethiopian Orthodox Tewahedo spiritual content (for example a secular song or another denomination).'
         ].join('\n')
       }]
     }],
@@ -300,9 +305,12 @@ export async function draftCatalogEntry(
           descriptionAmharic: { type: 'string' },
           descriptionEnglish: { type: 'string' },
           category: { type: 'string', enum: categories.map(c => c.id) },
-          language: { type: 'string', enum: ['Amharic', 'English', "Ge'ez"] }
+          language: { type: 'string', enum: ['Amharic', 'English', "Ge'ez"] },
+          creatorAmharic: { type: 'string' },
+          creatorEnglish: { type: 'string' },
+          looksOrthodox: { type: 'boolean' }
         },
-        required: ['titleAmharic', 'titleEnglish', 'descriptionAmharic', 'descriptionEnglish', 'category', 'language']
+        required: ['titleAmharic', 'titleEnglish', 'descriptionAmharic', 'descriptionEnglish', 'category', 'language', 'creatorAmharic', 'creatorEnglish', 'looksOrthodox']
       }
     }
   });
