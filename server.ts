@@ -1012,6 +1012,15 @@ app.post("/api/chat/transcribe", chatRateLimit, async (req, res) => {
 
 // ---------------- PUBLIC PAGES ---------------- //
 
+// ---------------- INSTALLABLE APP ---------------- //
+
+// Browsers must always fetch the newest service worker, or updates to the site would be stuck behind an old one.
+app.get("/sw.js", (req, res, next) => {
+  res.set("Cache-Control", "no-cache");
+  res.set("Service-Worker-Allowed", "/");
+  next();
+});
+
 // ---------------- SEARCH ENGINES ---------------- //
 
 // The site's public address, e.g. https://zemahub-orthodox.onrender.com (SITE_URL overrides it).
