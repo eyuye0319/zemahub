@@ -1,8 +1,8 @@
 // server/chatbot.ts
 // The ZemaHub chat assistant: instructions, catalog knowledge and the Gemini call.
 
-import { GoogleGenAI } from '@google/genai';
-import type { ChatMessage, Mezmur, SpiritualFilm } from '../src/types';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import type { ChatMessage, Language, Mezmur, SpiritualFilm } from '../src/types';
 
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 
@@ -110,4 +110,24 @@ export function parseConversation(body: unknown): ChatMessage[] {
     throw new ChatInputError('Please type a message.');
   }
   return turns;
+}
+
+// ---------------- Gemini call ---------------- //
+
+export async function generateReply(turns: ChatMessage[], lang: Language, catalog: ChatCatalog): Promise<string> {
+  const model = chatModel();
+  const siteLanguage = lang === 'am'
+    ? 'The visitor is using the Amharic version of the site; if their language is unclear, reply in Amharic.'
+    : 'The visitor is using the English version of the site; if their language is unclear, reply in English.';
+  const response = await getClient().models.generateContent({
+    model,
+    contents: turns.map(t => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] })),
+    config: {
+      systemInstruction: `${buildSystemInstruction(catalog)}\n\n${siteLanguage}`,
+      temperature: 0.6,
+      // Gemini 3 models think before answering; a low level keeps replies quick for a chat box.
+      ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {})
+    }
+  });
+  return (response.text || '').trim();
 }
