@@ -5,7 +5,7 @@ import { Film, Loader2, MessageCircle, Music2, Play, RotateCcw, Send, X } from '
 import { ChatMessage, Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
-import { sendChat, splitReply } from '../lib/chat';
+import { isChatAvailable, sendChat, splitReply } from '../lib/chat';
 import { ApiError } from '../lib/api';
 
 const STORAGE_KEY = 'zemahub_chat';
@@ -29,6 +29,7 @@ interface ChatWidgetProps {
 export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia }: ChatWidgetProps) {
   const t = translations[currentLang];
   const [isOpen, setIsOpen] = useState(false);
+  const [isAvailable, setIsAvailable] = useState(false);
   // Kept for this browser tab only (sessionStorage), so a conversation survives page changes and reloads.
   const [messages, setMessages] = useState<ChatMessage[]>(loadConversation);
   const [draft, setDraft] = useState('');
@@ -60,6 +61,17 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isSending, isOpen]);
 
+  // The server reports whether a Gemini key is configured; without one the button stays hidden.
+  useEffect(() => {
+    let active = true;
+    isChatAvailable().then(ok => {
+      if (active) setIsAvailable(ok);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const send = async (text: string) => {
     const message = text.trim();
     if (!message || isSending) return;
@@ -79,6 +91,8 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
       setIsSending(false);
     }
   };
+
+  if (!isAvailable) return null;
 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3">
