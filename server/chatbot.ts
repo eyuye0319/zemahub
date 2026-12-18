@@ -159,3 +159,40 @@ export function keepKnownReferences(reply: string, catalog: ChatCatalog): string
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
+
+// ---------------- Voice messages ---------------- //
+
+export const MAX_AUDIO_BYTES = 600 * 1024; // about a minute of compressed speech
+const AUDIO_TYPES = /^audio\/(webm|ogg|mp4|mpeg|mp3|wav|x-wav|aac|flac)$/;
+
+/** Checks a recorded voice message sent by the browser as base64. */
+export function parseAudio(body: unknown): { mimeType: string; data: string } {
+  const { audio, mimeType } = (body || {}) as { audio?: unknown; mimeType?: unknown };
+  const type = typeof mimeType === 'string' ? mimeType.split(';')[0].trim().toLowerCase() : '';
+  if (typeof audio !== 'string' || !audio || !AUDIO_TYPES.test(type)) {
+    throw new ChatInputError('Invalid voice recording.');
+  }
+  if (!/^[A-Za-z0-9+/]+=*$/.test(audio)) throw new ChatInputError('Invalid voice recording.');
+  if ((audio.length * 3) / 4 > MAX_AUDIO_BYTES) throw new ChatInputError('The voice message is too long.');
+  return { mimeType: type, data: audio };
+}
+
+/** Turns a voice message (Amharic or English) into text the visitor can check before sending. */
+export async function transcribeAudio(audio: { mimeType: string; data: string }, lang: Language): Promise<string> {
+  const response = await getClient().models.generateContent({
+    model: chatModel(),
+    contents: [{
+      role: 'user',
+      parts: [
+        { inlineData: { mimeType: audio.mimeType, data: audio.data } },
+        {
+          text: `Transcribe this voice message exactly as spoken. It is most likely in ${lang === 'am' ? 'Amharic' : 'English'}, but may be in Amharic or English. ` +
+            'Write Amharic in Ge\'ez script (ፊደል). Return only the transcription, with no quotes, labels or translation. ' +
+            'If there is no clear speech, return an empty response.'
+        }
+      ]
+    }],
+    config: { temperature: 0 }
+  });
+  return (response.text || '').trim();
+}
