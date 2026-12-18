@@ -35,6 +35,18 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Focus the message box when the panel opens; Escape closes it.
+  useEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
 
   useEffect(() => {
     try {
@@ -71,7 +83,11 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3">
       {isOpen && (
-        <div className="w-[min(24rem,calc(100vw-2rem))] h-[min(36rem,calc(100vh-6rem))] bg-[#1C050B] text-parchment-100 border border-gold-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <div
+          role="dialog"
+          aria-label={t.chatTitle}
+          className="w-[min(24rem,calc(100vw-2rem))] h-[min(36rem,calc(100vh-6rem))] bg-[#1C050B] text-parchment-100 border border-gold-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        >
           {/* Header */}
           <div className="px-4 py-3 bg-burgundy-950/90 border-b border-gold-500/30 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -92,6 +108,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
                   }}
                   disabled={isSending}
                   title={t.chatClear}
+                  aria-label={t.chatClear}
                   className="p-2 rounded-lg text-parchment-400 hover:text-white hover:bg-burgundy-900/60 disabled:opacity-40 transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -100,6 +117,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
               <button
                 onClick={() => setIsOpen(false)}
                 title={t.chatClose}
+                aria-label={t.chatClose}
                 className="p-2 rounded-lg text-parchment-400 hover:text-white hover:bg-burgundy-900/60 transition-all cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -108,7 +126,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
           </div>
 
           {/* Conversation */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div ref={scrollRef} aria-live="polite" className="flex-1 overflow-y-auto p-4 space-y-3">
             <Bubble role="assistant">{t.chatWelcome}</Bubble>
             {messages.length === 0 && (
               <div className="flex flex-col items-start gap-2 pt-1">
@@ -168,6 +186,8 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
             className="p-3 border-t border-gold-500/20 bg-burgundy-950/60 flex items-end gap-2"
           >
             <textarea
+              ref={inputRef}
+              aria-label={t.chatPlaceholder}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -185,6 +205,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
               type="submit"
               disabled={!draft.trim() || isSending}
               title={t.chatSend}
+              aria-label={t.chatSend}
               className="p-2.5 rounded-xl bg-gold-500 text-burgundy-950 hover:bg-gold-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
             >
               <Send className="w-5 h-5" />
@@ -196,6 +217,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
+          aria-label={t.chatOpen}
           className="group flex items-center gap-2 h-14 pl-4 pr-5 rounded-full bg-gradient-to-br from-burgundy-700 to-burgundy-900 text-gold-300 border border-gold-500/60 shadow-xl gold-glow hover:from-burgundy-600 hover:to-burgundy-800 transition-all cursor-pointer"
         >
           <MessageCircle className="w-6 h-6" />
