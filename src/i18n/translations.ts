@@ -241,6 +241,13 @@ export const translations = {
     chatError: 'ይቅርታ፣ አሁን መመለስ አልቻልኩም። እባክዎ እንደገና ይሞክሩ።',
     chatOffline: 'ከበይነመረብ ጋር መገናኘት አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።',
     chatBusy: 'ብዙ መልእክቶች ተልከዋል። እባክዎ ጥቂት ደቂቃዎች ቆይተው እንደገና ይሞክሩ።',
+    chatVoiceStart: 'በድምፅ ይናገሩ',
+    chatVoiceStop: 'ቀረጻውን አቁም',
+    chatListening: 'እያዳመጥኩ ነው... ሲጨርሱ ይንኩ',
+    chatTranscribing: 'ድምፅዎን ወደ ጽሑፍ እየቀየርኩ ነው...',
+    chatVoiceEmpty: 'ድምፅዎ በግልፅ አልተሰማም። እባክዎ እንደገና ይሞክሩ።',
+    chatMicDenied: 'ማይክሮፎን መጠቀም አልተፈቀደም። በአሳሽዎ ቅንብሮች ውስጥ ይፍቀዱ።',
+    chatVoiceUnsupported: 'ይህ አሳሽ የድምፅ ቀረጻን አይደግፍም።',
     chatDisclaimer: 'ረዳቱ በሰው ሰራሽ አስተውሎት (AI) የሚሠራ ሲሆን ሊሳሳት ይችላል። ለመንፈሳዊ ምክር የንስሐ አባትዎን ያማክሩ።',
   },
   en: {
@@ -482,6 +489,13 @@ export const translations = {
     chatError: 'Sorry, I could not answer right now. Please try again.',
     chatOffline: 'Could not reach the server. Check your connection and try again.',
     chatBusy: 'Too many messages right now. Please wait a few minutes and try again.',
+    chatVoiceStart: 'Speak your message',
+    chatVoiceStop: 'Stop recording',
+    chatListening: 'Listening... tap the button when you finish',
+    chatTranscribing: 'Turning your voice into text...',
+    chatVoiceEmpty: 'I could not hear that clearly. Please try again.',
+    chatMicDenied: 'Microphone access was blocked. Please allow it in your browser settings.',
+    chatVoiceUnsupported: 'This browser cannot record voice.',
     chatDisclaimer: 'The assistant uses AI and can make mistakes. For spiritual guidance, please speak with your father confessor.',
   }
 };
