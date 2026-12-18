@@ -2,7 +2,7 @@
 // The ZemaHub chat assistant: instructions, catalog knowledge and the Gemini call.
 
 import { GoogleGenAI } from '@google/genai';
-import type { Mezmur, SpiritualFilm } from '../src/types';
+import type { ChatMessage, Mezmur, SpiritualFilm } from '../src/types';
 
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 
@@ -75,4 +75,39 @@ const RECOMMENDING = `Recommending mezmurs and films:
 
 export function buildSystemInstruction(catalog: ChatCatalog): string {
   return [IDENTITY, SITE_HELP, FAITH_GUIDANCE, BOUNDARIES, RECOMMENDING, catalogLines(catalog)].join('\n\n');
+}
+
+// ---------------- Request validation ---------------- //
+
+export const MAX_MESSAGE_CHARS = 1000;
+const MAX_HISTORY = 12; // only the latest turns are sent, to keep requests small
+
+export class ChatInputError extends Error {}
+
+/** Checks the conversation sent by the browser and returns the turns to send to Gemini. */
+export function parseConversation(body: unknown): ChatMessage[] {
+  const messages = (body as { messages?: unknown })?.messages;
+  if (!Array.isArray(messages) || messages.length === 0) {
+    throw new ChatInputError('Please type a message.');
+  }
+  const turns: ChatMessage[] = [];
+  for (const m of messages.slice(-MAX_HISTORY)) {
+    const role = (m as ChatMessage)?.role;
+    const text = (m as ChatMessage)?.text;
+    if ((role !== 'user' && role !== 'assistant') || typeof text !== 'string') {
+      throw new ChatInputError('Invalid message.');
+    }
+    const trimmed = text.trim();
+    if (!trimmed) continue;
+    if (trimmed.length > MAX_MESSAGE_CHARS) {
+      throw new ChatInputError(`Messages can be at most ${MAX_MESSAGE_CHARS} characters.`);
+    }
+    turns.push({ role, text: trimmed });
+  }
+  // Gemini expects the conversation to start with the visitor and end with their newest message.
+  while (turns.length && turns[0].role !== 'user') turns.shift();
+  if (!turns.length || turns[turns.length - 1].role !== 'user') {
+    throw new ChatInputError('Please type a message.');
+  }
+  return turns;
 }
