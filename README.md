@@ -54,5 +54,3 @@ Authenticate with `Authorization: Bearer <token>` (returned by register/login). 
 | `POST /api/chat/transcribe` | public | `{ audio (base64), mimeType, lang }` → `{ text }` (rate-limited) |
 | `POST/PUT/DELETE /api/mezmur`, `/api/films` | admin | manage catalog |
 | `GET /api/admin/users`, `PATCH/DELETE /api/admin/users/:id`, `GET /api/admin/comments` | admin | users & moderation |
-
-Developed by **Wubgzer Alemayehu**.
