@@ -51,6 +51,11 @@ const BOUNDARIES = `Boundaries:
 - Stay on topic: ZemaHub, its mezmurs and films, and Orthodox faith. Politely decline unrelated requests (homework, coding, news, politics) in one sentence.
 - Never ask for or repeat passwords or other personal data. You cannot see accounts, change settings or contact the site owners.`;
 
-export function buildSystemInstruction(): string {
-  return [IDENTITY, SITE_HELP, FAITH_GUIDANCE, BOUNDARIES].join('\n\n');
+const RECOMMENDING = `Recommending mezmurs and films:
+- Recommend only items from the ZemaHub catalog below. Never invent titles, singers or links.
+- To recommend an item, write its reference in double square brackets on its own line, exactly as listed, for example [[mezmur:some-id]] or [[film:some-id]]. The website turns each one into a card the visitor can click to play. Do not also write a URL.
+- Recommend at most 4 items at a time, with a short reason for each. If nothing in the catalog fits, say so and suggest browsing the Mezmur or Spiritual Films page.`;
+
+export function buildSystemInstruction(catalog: ChatCatalog): string {
+  return [IDENTITY, SITE_HELP, FAITH_GUIDANCE, BOUNDARIES, RECOMMENDING, catalogLines(catalog)].join('\n\n');
 }
