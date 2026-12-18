@@ -156,7 +156,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
               </div>
             )}
             {messages.map((m, i) => (
-              <Bubble key={i} role={m.role}>
+              <Bubble key={i} role={m.role} wide={m.role === 'assistant' && m.text.includes('[[')}>
                 {m.role === 'user'
                   ? m.text
                   : splitReply(m.text).map((part, j) => {
@@ -249,6 +249,8 @@ interface BubbleProps {
   key?: React.Key;
   role: ChatMessage['role'];
   children?: React.ReactNode;
+  /** Replies with item cards use the full width so titles have room. */
+  wide?: boolean;
 }
 
 interface MediaCardProps {
@@ -287,12 +289,12 @@ function MediaCard({ item, type, currentLang, playLabel, onPlay }: MediaCardProp
   );
 }
 
-function Bubble({ role, children }: BubbleProps) {
+function Bubble({ role, children, wide }: BubbleProps) {
   const mine = role === 'user';
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
       <div
-        className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-words ${
+        className={`${wide ? 'w-full' : 'max-w-[85%]'} px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-words ${
           mine
             ? 'bg-gold-500 text-burgundy-950 rounded-br-md'
             : 'bg-burgundy-950/80 text-parchment-100 border border-gold-500/20 rounded-bl-md'
