@@ -469,5 +469,23 @@ export const translations = {
     adminYou: 'You',
     adminNoComments: 'No comments have been posted yet.',
     adminJoined: 'Joined',
+
+    // AI chat assistant
+    chatOpen: 'Ask the assistant',
+    chatTitle: 'ZemaHub Assistant',
+    chatSubtitle: 'Mezmurs, films or questions — ask me',
+    chatWelcome: 'Selam! I am the ZemaHub assistant. I can help you find mezmurs and spiritual films, answer questions about the Ethiopian Orthodox Tewahedo faith, and explain how to use the site.',
+    chatSuggestion1: 'Recommend a mezmur about St. Mary',
+    chatSuggestion2: 'What is St. Yared\'s chant?',
+    chatSuggestion3: 'How do I save my favorite mezmurs?',
+    chatPlaceholder: 'Type your message...',
+    chatSend: 'Send',
+    chatClose: 'Close',
+    chatClear: 'New chat',
+    chatThinking: 'Thinking...',
+    chatPlay: 'Play',
+    chatError: 'Sorry, I could not answer right now. Please try again.',
+    chatOffline: 'Could not reach the server. Check your connection and try again.',
+    chatDisclaimer: 'The assistant uses AI and can make mistakes. For spiritual guidance, please speak with your father confessor.',
   }
 };
