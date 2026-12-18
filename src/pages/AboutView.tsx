@@ -118,19 +118,19 @@ export default function AboutView({ currentLang, onNavigate }: AboutViewProps) {
         </div>
       </div>
 
-      {/* Developer Attribution Card */}
+      {/* Source Code Card */}
       <div className="rounded-3xl bg-gradient-to-br from-[#26050C] to-[#170307] p-8 sm:p-10 border border-gold-500/40 text-parchment-100 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
         <div className="space-y-2 max-w-xl">
           <div className="inline-flex items-center gap-2 text-xs font-serif font-bold text-gold-400">
             <Code2 className="w-4 h-4" />
-            <span>{currentLang === 'am' ? 'የገንቢው መረጃ' : 'Engineering & Development'}</span>
+            <span>{currentLang === 'am' ? 'የምንጭ ኮድ' : 'Source Code'}</span>
           </div>
           <h3 className="font-serif font-bold text-2xl text-parchment-50">
-            {currentLang === 'am' ? 'የተዘጋጀው በ ዉብግዘር ዓለማየሁ' : 'Developed by Wubgzer Alemayehu'}
+            {currentLang === 'am' ? 'የዜማሀብ ኮድ በGitHub ላይ' : 'ZemaHub on GitHub'}
           </h3>
           <p className="text-xs text-parchment-300 leading-relaxed">
             {currentLang === 'am'
-              ? 'ይህ መድረክ የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ መንፈሳዊ መዝሙራትንና ፊልሞችን በዓለም ዙሪያ ላሉ ምእመናን ለማድረስ በውብግዘር ዓለማየሁ የተዘጋጀ ነው።'
+              ? 'ይህ መድረክ የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ መንፈሳዊ መዝሙራትንና ፊልሞችን በዓለም ዙሪያ ላሉ ምእመናን ለማድረስ የተዘጋጀ ነው።'
               : 'Crafted as an open sacred digital directory to celebrate and preserve Ethiopian Orthodox Christian hymns, spiritual films, and liturgical arts.'}
           </p>
         </div>
@@ -141,7 +141,7 @@ export default function AboutView({ currentLang, onNavigate }: AboutViewProps) {
           rel="noopener noreferrer"
           className="px-6 py-3.5 bg-gold-500 hover:bg-gold-400 text-burgundy-950 font-serif font-bold text-xs sm:text-sm rounded-xl transition-all shadow-lg flex items-center gap-2 flex-shrink-0 cursor-pointer"
         >
-          <span>GitHub: @eyuye0319</span>
+          <span>GitHub</span>
           <ExternalLink className="w-4 h-4" />
         </a>
       </div>
