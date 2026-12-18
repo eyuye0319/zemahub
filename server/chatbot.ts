@@ -3,6 +3,8 @@
 
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { ChatMessage, Language, Mezmur, SpiritualFilm } from '../src/types';
+import { formatEthiopian } from '../src/lib/ethiopianCalendar';
+import { churchDay, nextMajorFeast } from '../src/lib/feasts';
 
 // Flash-Lite answers in a few seconds; larger models took over 30s per chat reply in testing.
 const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
@@ -143,6 +145,29 @@ export function findLyricMatches(message: string, catalog: ChatCatalog, limit = 
   return matches.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
+// ---------------- Today in the church calendar ---------------- //
+
+/** Today's date in Ethiopia (the server itself runs on UTC). */
+function todayInEthiopia(): Date {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(new Date()).split('-').map(Number);
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+/** Lets the assistant answer "what is today?" and "what should I listen to today?". */
+export function todayNote(): string {
+  const date = todayInEthiopia();
+  const day = churchDay(date);
+  const next = nextMajorFeast(date);
+  const lines = [
+    `Today is ${formatEthiopian(day.ethiopian, 'en')} (${formatEthiopian(day.ethiopian, 'am')}), ${date.toDateString()} in the Gregorian calendar.`,
+    day.feasts.length ? `Today's feast or commemoration: ${day.feasts.map(f => `${f.en} (${f.am})`).join(', ')}.` : 'There is no special feast today.',
+    day.fast ? `Today is a fasting day: ${day.fast.en} (${day.fast.am}).` : 'Today is not a fasting day.',
+    next ? `The next major feast is ${next.item.en} (${next.item.am}) in ${next.daysAway} days.` : ''
+  ];
+  return `The church calendar for today:\n${lines.filter(Boolean).join('\n')}\nIf asked what to listen to today, recommend catalog items that fit today's feast or fast.`;
+}
+
 // ---------------- Gemini call ---------------- //
 
 export async function generateReply(turns: ChatMessage[], lang: Language, catalog: ChatCatalog): Promise<string> {
@@ -159,7 +184,7 @@ export async function generateReply(turns: ChatMessage[], lang: Language, catalo
     model,
     contents: turns.map(t => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] })),
     config: {
-      systemInstruction: `${buildSystemInstruction(catalog)}\n\n${siteLanguage}${lyricNote}`,
+      systemInstruction: `${buildSystemInstruction(catalog)}\n\n${todayNote()}\n\n${siteLanguage}${lyricNote}`,
       temperature: 0.6,
       // Gemini 3 models think before answering; a low level keeps replies quick for a chat box.
       ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {})
