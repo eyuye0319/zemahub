@@ -29,6 +29,7 @@ A bilingual digital sanctuary dedicated to discovering, searching, streaming, an
 - **Lyrics**: Mezmurs can carry their real lyrics (added by admins; never generated). Lyrics are searchable, shown with adjustable text size and a copy button, marked with a badge on cards, and the assistant can name the mezmur a quoted line comes from.
 - **Spiritual Films**: Curated hagiographies (ገድላት), biblical stories, and orthodox cinema.
 - **YouTube Media Player**: Integrated iframe playback with reliable fallback handling and direct YouTube links.
+- **Play All**: Play a filtered mezmur list, your favorites or today's picks one after another, with Previous/Next and automatic advance when a video ends.
 - **Personal Library**: Save favorite mezmurs and films to a persistent favorites drawer.
 - **Accounts**: Users register and sign in with email and password; admins and regular users have separate permissions.
 - **Comments**: Signed-in users comment on any mezmur or film; users delete their own comments, admins moderate all of them.
