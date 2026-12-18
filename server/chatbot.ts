@@ -253,3 +253,58 @@ export async function transcribeAudio(audio: { mimeType: string; data: string },
   });
   return (response.text || '').trim();
 }
+
+// ---------------- Admin: draft a catalog entry ---------------- //
+
+export interface CatalogDraft {
+  titleAmharic: string;
+  titleEnglish: string;
+  descriptionAmharic: string;
+  descriptionEnglish: string;
+  category: string;
+  language: 'Amharic' | 'English' | "Ge'ez";
+}
+
+/** Drafts bilingual titles, descriptions and a category from a YouTube title, for an admin to check and edit. */
+export async function draftCatalogEntry(
+  input: { videoTitle: string; channel: string; kind: 'mezmur' | 'film' },
+  categories: { id: string; nameEnglish: string }[]
+): Promise<CatalogDraft> {
+  const response = await getClient().models.generateContent({
+    model: chatModel(),
+    contents: [{
+      role: 'user',
+      parts: [{
+        text: [
+          `Draft a ZemaHub catalog entry for this Ethiopian Orthodox ${input.kind === 'mezmur' ? 'mezmur (hymn)' : 'spiritual film'} on YouTube.`,
+          `YouTube title: ${input.videoTitle}`,
+          `YouTube channel: ${input.channel}`,
+          '',
+          'Rules:',
+          '- titleAmharic: the title in Ge\'ez script (ፊደል), without the singer\'s name, channel name, "official video" or similar.',
+          '- titleEnglish: the transliterated title followed by an English translation in parentheses, e.g. "Kidane Mihret (Covenant of Mercy)".',
+          '- descriptionAmharic and descriptionEnglish: one short sentence each, saying only what the title makes clear. Never invent facts, dates, singers or events.',
+          `- category: the best id from: ${categories.map(c => `${c.id} (${c.nameEnglish})`).join(', ')}.`,
+          '- language: the language the title suggests the content is in.'
+        ].join('\n')
+      }]
+    }],
+    config: {
+      temperature: 0.3,
+      responseMimeType: 'application/json',
+      responseJsonSchema: {
+        type: 'object',
+        properties: {
+          titleAmharic: { type: 'string' },
+          titleEnglish: { type: 'string' },
+          descriptionAmharic: { type: 'string' },
+          descriptionEnglish: { type: 'string' },
+          category: { type: 'string', enum: categories.map(c => c.id) },
+          language: { type: 'string', enum: ['Amharic', 'English', "Ge'ez"] }
+        },
+        required: ['titleAmharic', 'titleEnglish', 'descriptionAmharic', 'descriptionEnglish', 'category', 'language']
+      }
+    }
+  });
+  return JSON.parse(response.text || '{}') as CatalogDraft;
+}
