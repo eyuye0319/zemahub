@@ -240,6 +240,14 @@ export const translations = {
     todayListen: 'ለዕለቱ የሚስማሙ',
     todayNext: (name: string, days: number) => `${name} በ${days} ቀን ውስጥ`,
 
+    // Play all (continuous playback)
+    playAll: 'ሁሉንም አጫውት',
+    playNext: 'ቀጣይ',
+    playPrevious: 'ቀዳሚ',
+    queuePosition: (current: number, total: number) => `${current} ከ${total}`,
+    upNext: 'ቀጥሎ፦',
+    autoplayNext: 'ሲያልቅ ቀጣዩን አጫውት',
+
     // Install as an app
     installApp: 'መተግበሪያውን ይጫኑ',
     installIosHint: 'በiPhone ላይ ለመጫን፦ በSafari የ"Share" ምልክቱን ይንኩና "Add to Home Screen" ይምረጡ።',
@@ -504,6 +512,14 @@ export const translations = {
     todayNoFeast: 'No special feast today',
     todayListen: 'For today',
     todayNext: (name: string, days: number) => `${name} in ${days} day${days === 1 ? '' : 's'}`,
+
+    // Play all (continuous playback)
+    playAll: 'Play all',
+    playNext: 'Next',
+    playPrevious: 'Previous',
+    queuePosition: (current: number, total: number) => `${current} of ${total}`,
+    upNext: 'Up next:',
+    autoplayNext: 'Play next automatically',
 
     // Install as an app
     installApp: 'Install app',
