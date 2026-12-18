@@ -25,6 +25,7 @@ A bilingual digital sanctuary dedicated to discovering, searching, streaming, an
 ## Features
 - **Bilingual Experience**: Seamless Amharic (አማርኛ) and English localization.
 - **Mezmur Discovery**: Search and filter by category (Mariam, Trinity, Angels, Great Lent, Fast of Assumption, etc.), singer/choir, language, and release year.
+- **Today in the Church Calendar**: The home page shows today's Ethiopian date, feast or monthly commemoration (St. Michael, Kidane Mihret, St. Mary…), the fast being kept, a countdown to the next major feast, and mezmurs and films that fit the day. Fasika and the feasts and fasts that depend on it are calculated for every year. The data lives in `src/lib/feasts.ts` so it can be checked and corrected.
 - **Lyrics**: Mezmurs can carry their real lyrics (added by admins; never generated). Lyrics are searchable, shown with adjustable text size and a copy button, marked with a badge on cards, and the assistant can name the mezmur a quoted line comes from.
 - **Spiritual Films**: Curated hagiographies (ገድላት), biblical stories, and orthodox cinema.
 - **YouTube Media Player**: Integrated iframe playback with reliable fallback handling and direct YouTube links.
