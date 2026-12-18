@@ -1,6 +1,30 @@
 // server/chatbot.ts
 // The ZemaHub chat assistant: instructions, catalog knowledge and the Gemini call.
 
+import type { Mezmur, SpiritualFilm } from '../src/types';
+
+export interface ChatCatalog {
+  mezmurs: Mezmur[];
+  films: SpiritualFilm[];
+}
+
+const clean = (s: string | undefined) => (s || '').replace(/\s+/g, ' ').trim();
+
+// One short line per item keeps the whole catalog in a few thousand tokens.
+function catalogLines({ mezmurs, films }: ChatCatalog): string {
+  const m = mezmurs.map(x =>
+    `mezmur:${x.id} | ${clean(x.titleAmharic)} / ${clean(x.titleEnglish)} | ${clean(x.singerAmharic)} / ${clean(x.singerEnglish)} | ${clean(x.categoryEnglish)} | ${x.language} | ${x.year}`);
+  const f = films.map(x =>
+    `film:${x.id} | ${clean(x.titleAmharic)} / ${clean(x.titleEnglish)} | ${clean(x.directorAmharic)} / ${clean(x.directorEnglish)} | ${clean(x.categoryEnglish)} | ${x.language} | ${x.year}`);
+  return [
+    'Mezmurs (reference | title Amharic / English | singer | category | language | year):',
+    ...m,
+    '',
+    'Spiritual films (reference | title Amharic / English | director | category | language | year):',
+    ...f
+  ].join('\n');
+}
+
 const IDENTITY = `You are the ZemaHub assistant, a friendly helper on ZemaHub (ዜማሀብ), a website for Ethiopian Orthodox Tewahedo mezmurs (hymns), St. Yared chants and spiritual films.
 Reply in the same language the visitor writes in (Amharic or English). Keep answers short and warm: a few sentences or a short list.`;
 
