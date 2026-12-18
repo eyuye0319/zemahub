@@ -1082,7 +1082,10 @@ function injectShareMeta(html: string, req: Request) {
   const title = escapeHtml(`${media.titleAmharic} — ${media.titleEnglish} | ZemaHub`);
   const description = escapeHtml(media.descriptionEnglish || media.descriptionAmharic || "");
   const url = escapeHtml(`${req.protocol}://${req.get("host")}${req.originalUrl}`);
+  // One address per item for search engines, whichever link style was used to reach it.
+  const canonical = escapeHtml(`${siteUrl(req)}/watch/${target.type}/${encodeURIComponent(media.id)}`);
   const tags = [
+    `<link rel="canonical" href="${canonical}" />`,
     `<meta property="og:type" content="${target.type === "film" ? "video.movie" : "music.song"}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${escapeHtml(media.thumbnailUrl)}" />`,
@@ -1090,6 +1093,7 @@ function injectShareMeta(html: string, req: Request) {
   ].join("\n    ");
   return html
     .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+    .replace(/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${description}" />`)
     .replace(/<meta property="og:title" content=".*?" \/>/, `<meta property="og:title" content="${title}" />`)
     .replace(/<meta property="og:description" content=".*?" \/>/, `<meta property="og:description" content="${description}" />\n    ${tags}`);
 }
