@@ -6,6 +6,7 @@ import { ChatMessage, Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
 import { sendChat, splitReply } from '../lib/chat';
+import { ApiError } from '../lib/api';
 
 interface ChatWidgetProps {
   currentLang: Language;
@@ -20,6 +21,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Keep the newest message in view.
@@ -34,12 +36,15 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
     const conversation: ChatMessage[] = [...messages, { role: 'user', text: message }];
     setMessages(conversation);
     setDraft('');
+    setError(null);
     setIsSending(true);
     try {
       const reply = await sendChat(conversation, currentLang);
-      setMessages([...conversation, { role: 'assistant', text: reply || t.chatError }]);
-    } catch {
-      setMessages([...conversation, { role: 'assistant', text: t.chatError }]);
+      if (reply) setMessages([...conversation, { role: 'assistant', text: reply }]);
+      else setError(t.chatError);
+    } catch (err) {
+      // Errors are shown as a notice, not saved as assistant replies, so they never go back to Gemini.
+      setError(!(err instanceof ApiError) ? t.chatOffline : err.status === 429 ? t.chatBusy : t.chatError);
     } finally {
       setIsSending(false);
     }
@@ -108,6 +113,11 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
                     })}
               </Bubble>
             ))}
+            {error && (
+              <p role="alert" className="text-xs text-rose-300 bg-rose-950/40 border border-rose-500/30 rounded-xl px-3 py-2">
+                {error}
+              </p>
+            )}
             {isSending && (
               <div className="flex items-center gap-2 text-xs text-parchment-400 pl-1">
                 <Loader2 className="w-4 h-4 animate-spin text-gold-400" />

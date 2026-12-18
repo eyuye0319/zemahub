@@ -243,6 +243,7 @@ export const translations = {
     chatPlay: 'አጫውት',
     chatError: 'ይቅርታ፣ አሁን መመለስ አልቻልኩም። እባክዎ እንደገና ይሞክሩ።',
     chatOffline: 'ከበይነመረብ ጋር መገናኘት አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።',
+    chatBusy: 'ብዙ መልእክቶች ተልከዋል። እባክዎ ጥቂት ደቂቃዎች ቆይተው እንደገና ይሞክሩ።',
     chatDisclaimer: 'ረዳቱ በሰው ሰራሽ አስተውሎት (AI) የሚሠራ ሲሆን ሊሳሳት ይችላል። ለመንፈሳዊ ምክር የንስሐ አባትዎን ያማክሩ።',
   },
   en: {
@@ -486,6 +487,7 @@ export const translations = {
     chatPlay: 'Play',
     chatError: 'Sorry, I could not answer right now. Please try again.',
     chatOffline: 'Could not reach the server. Check your connection and try again.',
+    chatBusy: 'Too many messages right now. Please wait a few minutes and try again.',
     chatDisclaimer: 'The assistant uses AI and can make mistakes. For spiritual guidance, please speak with your father confessor.',
   }
 };
