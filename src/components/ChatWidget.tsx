@@ -1,17 +1,20 @@
 // src/components/ChatWidget.tsx
 // The AI chat assistant: a floating button in the bottom-right corner that opens a chat panel.
 import React, { useState } from 'react';
-import { Loader2, MessageCircle, Send, X } from 'lucide-react';
-import { ChatMessage, Language } from '../types';
+import { Film, Loader2, MessageCircle, Music2, Play, Send, X } from 'lucide-react';
+import { ChatMessage, Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
-import { sendChat } from '../lib/chat';
+import { sendChat, splitReply } from '../lib/chat';
 
 interface ChatWidgetProps {
   currentLang: Language;
+  mezmurs: Mezmur[];
+  films: SpiritualFilm[];
+  onSelectMedia: (item: Mezmur | SpiritualFilm, type: 'mezmur' | 'film') => void;
 }
 
-export default function ChatWidget({ currentLang }: ChatWidgetProps) {
+export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia }: ChatWidgetProps) {
   const t = translations[currentLang];
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -63,7 +66,27 @@ export default function ChatWidget({ currentLang }: ChatWidgetProps) {
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             <Bubble role="assistant">{t.chatWelcome}</Bubble>
             {messages.map((m, i) => (
-              <Bubble key={i} role={m.role}>{m.text}</Bubble>
+              <Bubble key={i} role={m.role}>
+                {m.role === 'user'
+                  ? m.text
+                  : splitReply(m.text).map((part, j) => {
+                      if (part.kind === 'text') return <p key={j}>{part.text}</p>;
+                      const item = part.mediaType === 'mezmur'
+                        ? mezmurs.find(x => x.id === part.id)
+                        : films.find(x => x.id === part.id);
+                      if (!item) return null;
+                      return (
+                        <MediaCard
+                          key={j}
+                          item={item}
+                          type={part.mediaType}
+                          currentLang={currentLang}
+                          playLabel={t.chatPlay}
+                          onPlay={() => onSelectMedia(item, part.mediaType)}
+                        />
+                      );
+                    })}
+              </Bubble>
             ))}
             {isSending && (
               <div className="flex items-center gap-2 text-xs text-parchment-400 pl-1">
@@ -124,6 +147,42 @@ interface BubbleProps {
   key?: React.Key;
   role: ChatMessage['role'];
   children?: React.ReactNode;
+}
+
+interface MediaCardProps {
+  key?: React.Key;
+  item: Mezmur | SpiritualFilm;
+  type: 'mezmur' | 'film';
+  currentLang: Language;
+  playLabel: string;
+  onPlay: () => void;
+}
+
+function MediaCard({ item, type, currentLang, playLabel, onPlay }: MediaCardProps) {
+  const title = currentLang === 'am' ? item.titleAmharic : item.titleEnglish;
+  const byline = type === 'mezmur'
+    ? (currentLang === 'am' ? (item as Mezmur).singerAmharic : (item as Mezmur).singerEnglish)
+    : (currentLang === 'am' ? (item as SpiritualFilm).directorAmharic : (item as SpiritualFilm).directorEnglish);
+  const Icon = type === 'mezmur' ? Music2 : Film;
+  return (
+    <button
+      onClick={onPlay}
+      title={playLabel}
+      className="my-2 w-full flex items-center gap-3 p-2 bg-[#12030A] hover:bg-burgundy-900/80 border border-gold-500/25 rounded-xl text-left transition-all group cursor-pointer"
+    >
+      <img src={item.thumbnailUrl} alt="" className="w-16 h-11 object-cover rounded-lg border border-gold-500/30 flex-shrink-0" />
+      <div className="flex-1 min-w-0">
+        <p className="font-serif font-bold text-xs text-parchment-100 truncate group-hover:text-gold-300">{title}</p>
+        <p className="text-[11px] text-parchment-400 truncate flex items-center gap-1">
+          <Icon className="w-3 h-3 flex-shrink-0" />
+          <span className="truncate">{byline}</span>
+        </p>
+      </div>
+      <span className="p-1.5 rounded-lg bg-gold-500 text-burgundy-950 group-hover:bg-gold-400 flex-shrink-0">
+        <Play className="w-3.5 h-3.5 fill-current" />
+      </span>
+    </button>
+  );
 }
 
 function Bubble({ role, children }: BubbleProps) {

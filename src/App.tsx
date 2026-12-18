@@ -303,7 +303,12 @@ export default function App() {
       <AuthModal currentLang={currentLang} />
 
       {/* 7. AI Chat Assistant */}
-      <ChatWidget currentLang={currentLang} />
+      <ChatWidget
+        currentLang={currentLang}
+        mezmurs={mezmurs}
+        films={films}
+        onSelectMedia={handleSelectMedia}
+      />
 
     </div>
   );
