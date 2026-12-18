@@ -2,7 +2,7 @@
 // The AI chat assistant: a floating button in the bottom-right corner that opens a chat panel.
 import React, { useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
-import { Language } from '../types';
+import { ChatMessage, Language } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
 
@@ -13,6 +13,7 @@ interface ChatWidgetProps {
 export default function ChatWidget({ currentLang }: ChatWidgetProps) {
   const t = translations[currentLang];
   const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3">
@@ -38,7 +39,13 @@ export default function ChatWidget({ currentLang }: ChatWidgetProps) {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4" />
+          {/* Conversation */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            <Bubble role="assistant">{t.chatWelcome}</Bubble>
+            {messages.map((m, i) => (
+              <Bubble key={i} role={m.role}>{m.text}</Bubble>
+            ))}
+          </div>
         </div>
       )}
 
@@ -51,6 +58,23 @@ export default function ChatWidget({ currentLang }: ChatWidgetProps) {
           <span className="text-sm font-semibold">{t.chatOpen}</span>
         </button>
       )}
+    </div>
+  );
+}
+
+function Bubble({ role, children }: { role: ChatMessage['role']; children: React.ReactNode }) {
+  const mine = role === 'user';
+  return (
+    <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+      <div
+        className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-words ${
+          mine
+            ? 'bg-gold-500 text-burgundy-950 rounded-br-md'
+            : 'bg-burgundy-950/80 text-parchment-100 border border-gold-500/20 rounded-bl-md'
+        }`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
