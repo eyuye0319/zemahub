@@ -2,6 +2,8 @@
 // Ethiopian Orthodox Tewahedo feasts and fasts for a given day.
 // Church calendar data lives here so it can be checked and corrected in one place.
 
+import { EthiopianDate, fromEthiopian, toEthiopian } from './ethiopianCalendar';
+
 /** Fasika (Orthodox Easter) for a Gregorian year: Julian computus, shifted to the Gregorian calendar. */
 export function fasika(year: number): Date {
   const a = year % 4;
@@ -79,3 +81,55 @@ const FASTS = {
   nebiyat: { id: 'tsome-nebiyat', kind: 'fast', am: 'ጾመ ነቢያት', en: 'Fast of the Prophets (Advent)', categories: ['genna'] },
   dihnet: { id: 'tsome-dihnet', kind: 'fast', am: 'ጾመ ድኅነት (ረቡዕና ዓርብ)', en: 'Wednesday & Friday fast (Tsome Dihnet)', categories: ['repentance'] }
 } satisfies Record<string, ChurchDayItem>;
+
+// ---------------- What is today? ---------------- //
+
+export interface ChurchDay {
+  ethiopian: EthiopianDate;
+  /** Feasts and the monthly commemoration, most important first. */
+  feasts: ChurchDayItem[];
+  /** The fast kept today, if any. */
+  fast?: ChurchDayItem;
+}
+
+const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+const daysBetween = (from: Date, to: Date) => dayNumber(to) - dayNumber(from);
+const isGenna = (d: Date) => d.getMonth() === 0 && d.getDate() === 7; // Genna is on 7 January (Tahsas 28 or 29)
+
+export function churchDay(date: Date): ChurchDay {
+  const ethiopian = toEthiopian(date);
+  const { month, day } = ethiopian;
+  const fromFasika = daysBetween(fasika(date.getFullYear()), date);
+
+  const feasts: ChurchDayItem[] = [];
+  if (isGenna(date)) feasts.push(GENNA);
+  const annual = ANNUAL[`${month}-${day}`];
+  if (annual) feasts.push(annual);
+  for (const { offset, item } of MOVEABLE) if (offset === fromFasika) feasts.push(item);
+  const monthly = month <= 12 ? MONTHLY[day] : undefined;
+  if (monthly && !feasts.some(f => f.am === monthly.am)) feasts.push(monthly);
+
+  let fast: ChurchDayItem | undefined;
+  const gennaThisSeason = new Date(date.getMonth() === 11 ? date.getFullYear() + 1 : date.getFullYear(), 0, 7);
+  if (fromFasika >= -69 && fromFasika <= -67) fast = FASTS.nineveh;
+  else if (fromFasika >= -55 && fromFasika <= -1) fast = FASTS.lent;
+  else if (fromFasika >= 50 && date <= fromEthiopian({ year: date.getFullYear() - 8, month: 11, day: 4 }) /* Hamle 4, in July of this Gregorian year */) fast = FASTS.apostles;
+  else if (month === 12 && day <= 15) fast = FASTS.filseta;
+  else if ((month === 3 && day >= 15) || (month === 4 && date < gennaThisSeason)) fast = FASTS.nebiyat;
+  else if ((date.getDay() === 3 || date.getDay() === 5) && !(fromFasika >= 0 && fromFasika <= 49) &&
+           !isGenna(date) && !(month === 5 && day === 11)) {
+    fast = FASTS.dihnet; // no Wednesday/Friday fast in the fifty days after Fasika, or on Genna and Timket
+  }
+
+  return { ethiopian, feasts, fast };
+}
+
+/** The next major feast (not monthly) within the coming days, for "Genna in 20 days". */
+export function nextMajorFeast(date: Date, withinDays = 60): { item: ChurchDayItem; date: Date; daysAway: number } | null {
+  for (let i = 1; i <= withinDays; i++) {
+    const next = addDays(date, i);
+    const feast = churchDay(next).feasts.find(f => f.kind === 'feast');
+    if (feast) return { item: feast, date: next, daysAway: i };
+  }
+  return null;
+}
