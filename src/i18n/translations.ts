@@ -232,6 +232,14 @@ export const translations = {
     adminNoComments: 'እስካሁን ምንም አስተያየት አልተሰጠም።',
     adminJoined: 'የተመዘገቡበት',
 
+    // Today in the church calendar
+    todayTitle: 'ዛሬ',
+    todayFeast: 'የዕለቱ በዓል',
+    todayFast: 'ጾም',
+    todayNoFeast: 'ዛሬ ልዩ በዓል የለም',
+    todayListen: 'ለዕለቱ የሚስማሙ',
+    todayNext: (name: string, days: number) => `${name} በ${days} ቀን ውስጥ`,
+
     // Install as an app
     installApp: 'መተግበሪያውን ይጫኑ',
     installIosHint: 'በiPhone ላይ ለመጫን፦ በSafari የ"Share" ምልክቱን ይንኩና "Add to Home Screen" ይምረጡ።',
@@ -488,6 +496,14 @@ export const translations = {
     adminYou: 'You',
     adminNoComments: 'No comments have been posted yet.',
     adminJoined: 'Joined',
+
+    // Today in the church calendar
+    todayTitle: 'Today',
+    todayFeast: 'Feast of the day',
+    todayFast: 'Fast',
+    todayNoFeast: 'No special feast today',
+    todayListen: 'For today',
+    todayNext: (name: string, days: number) => `${name} in ${days} day${days === 1 ? '' : 's'}`,
 
     // Install as an app
     installApp: 'Install app',
