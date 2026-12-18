@@ -14,8 +14,9 @@ interface FooterProps {
 export default function Footer({ currentLang, onLanguageChange, onNavigate }: FooterProps) {
   const t = translations[currentLang];
 
+  // Extra bottom space (pb-28) so the floating chat button never covers the footer links.
   return (
-    <footer className="bg-[#180307] text-parchment-200 border-t border-gold-600/30 pt-16 pb-12 relative overflow-hidden">
+    <footer className="bg-[#180307] text-parchment-200 border-t border-gold-600/30 pt-16 pb-28 sm:pb-24 relative overflow-hidden">
       {/* Decorative Ethiopian manuscript top pattern border */}
       <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-gold-600 via-gold-400 to-burgundy-600"></div>
 
