@@ -8,6 +8,17 @@ import EthiopianCross from './EthiopianCross';
 import { sendChat, splitReply } from '../lib/chat';
 import { ApiError } from '../lib/api';
 
+const STORAGE_KEY = 'zemahub_chat';
+
+function loadConversation(): ChatMessage[] {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(saved) ? saved.filter(m => (m?.role === 'user' || m?.role === 'assistant') && typeof m.text === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 interface ChatWidgetProps {
   currentLang: Language;
   mezmurs: Mezmur[];
@@ -18,11 +29,18 @@ interface ChatWidgetProps {
 export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia }: ChatWidgetProps) {
   const t = translations[currentLang];
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Kept for this browser tab only (sessionStorage), so a conversation survives page changes and reloads.
+  const [messages, setMessages] = useState<ChatMessage[]>(loadConversation);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {}
+  }, [messages]);
 
   // Keep the newest message in view.
   useEffect(() => {
