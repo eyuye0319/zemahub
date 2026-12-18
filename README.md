@@ -33,6 +33,8 @@ A bilingual digital sanctuary dedicated to discovering, searching, streaming, an
 - **Sharing**: Share to WhatsApp, Telegram, Facebook, X, the phone share sheet, or copy a link. Shared links open the item directly and show a title and thumbnail preview.
 - **AI Chat Assistant**: A chat button in the bottom-right corner, powered by Google Gemini. It recommends mezmurs and films from the catalog as playable cards, answers questions about the Ethiopian Orthodox Tewahedo faith, and explains how to use the site, in Amharic or English. Visitors can type or tap the microphone and speak.
 - **Admin Dashboard**: A separate dashboard at `/admin` to manage the catalog, user roles, and comments.
+- **Installable App**: Install ZemaHub to a phone or computer from the browser (Install app button; on iPhone: Share → Add to Home Screen). The site keeps working on a weak or dropped connection; videos need internet.
+- **Search Engines**: `robots.txt`, a `sitemap.xml` of every mezmur and film page, per-page descriptions, canonical links and video structured data.
 - **Privacy**: Bilingual privacy policy at `/privacy`; users can delete their account from the website or the app.
 
 ## Catalog
