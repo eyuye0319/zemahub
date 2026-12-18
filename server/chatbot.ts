@@ -102,7 +102,10 @@ export function parseConversation(body: unknown): ChatMessage[] {
     if (trimmed.length > MAX_MESSAGE_CHARS) {
       throw new ChatInputError(`Messages can be at most ${MAX_MESSAGE_CHARS} characters.`);
     }
-    turns.push({ role, text: trimmed });
+    // A message that failed to get an answer is followed by another from the visitor: merge them.
+    const previous = turns[turns.length - 1];
+    if (previous?.role === role) previous.text += `\n\n${trimmed}`;
+    else turns.push({ role, text: trimmed });
   }
   // Gemini expects the conversation to start with the visitor and end with their newest message.
   while (turns.length && turns[0].role !== 'user') turns.shift();
