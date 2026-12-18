@@ -942,6 +942,11 @@ app.get("/api/chat/status", (req, res) => {
 // Protects the free Gemini quota: per visitor, and for the whole site.
 const chatAttempts = new Map<string, { count: number; resetAt: number }>();
 let siteChatWindow = { count: 0, resetAt: 0 };
+// Forget visitors whose window has passed, so the map does not grow forever.
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of chatAttempts) if (entry.resetAt < now) chatAttempts.delete(key);
+}, 10 * 60 * 1000).unref();
 function chatRateLimit(req: Request, res: Response, next: NextFunction) {
   const now = Date.now();
   if (siteChatWindow.resetAt < now) siteChatWindow = { count: 0, resetAt: now + 60 * 1000 };
