@@ -1,7 +1,7 @@
 // src/components/MediaPlayerModal.tsx
 import React, { useState, useEffect } from 'react';
 import { 
-  X, ExternalLink, Heart, BookOpen, Layers, Play, AlertCircle, RefreshCw, MessageSquare
+  X, ExternalLink, Heart, BookOpen, Layers, Play, AlertCircle, RefreshCw, MessageSquare, Copy, Check
 } from 'lucide-react';
 import { Mezmur, SpiritualFilm, Language } from '../types';
 import { translations } from '../i18n/translations';
@@ -34,6 +34,23 @@ export default function MediaPlayerModal({
   const [commentCount, setCommentCount] = useState<number | null>(null);
   const [embedError, setEmbedError] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
+  // Lyrics text size (remembered on this device) and copy feedback.
+  const [lyricsSize, setLyricsSize] = useState(() => Number(localStorage.getItem('zemahub_lyrics_size')) || 1);
+  const [lyricsCopied, setLyricsCopied] = useState(false);
+  const changeLyricsSize = (step: number) => {
+    const next = Math.min(1.75, Math.max(0.875, lyricsSize + step));
+    setLyricsSize(next);
+    try {
+      localStorage.setItem('zemahub_lyrics_size', String(next));
+    } catch {}
+  };
+  const copyLyrics = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setLyricsCopied(true);
+      window.setTimeout(() => setLyricsCopied(false), 2000);
+    } catch {}
+  };
 
   // Reset tab and error states whenever media changes
   useEffect(() => {
@@ -332,7 +349,35 @@ export default function MediaPlayerModal({
           {/* 2. Lyrics Tab */}
           {activeTab === 'lyrics' && mezmur?.lyrics && (
             <div className="space-y-3">
-              <div className="p-4 bg-burgundy-950/90 rounded-xl border border-gold-500/30 text-parchment-100 font-sans text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+              <div className="flex items-center justify-end gap-1.5">
+                <button
+                  onClick={() => changeLyricsSize(-0.125)}
+                  title={t.lyricsSmaller}
+                  aria-label={t.lyricsSmaller}
+                  className="px-2.5 py-1 rounded-lg border border-gold-500/30 text-gold-300 hover:bg-gold-500/10 text-xs font-bold cursor-pointer"
+                >
+                  A−
+                </button>
+                <button
+                  onClick={() => changeLyricsSize(0.125)}
+                  title={t.lyricsLarger}
+                  aria-label={t.lyricsLarger}
+                  className="px-2.5 py-1 rounded-lg border border-gold-500/30 text-gold-300 hover:bg-gold-500/10 text-sm font-bold cursor-pointer"
+                >
+                  A+
+                </button>
+                <button
+                  onClick={() => copyLyrics(mezmur.lyrics!)}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gold-500/30 text-gold-300 hover:bg-gold-500/10 text-xs cursor-pointer"
+                >
+                  {lyricsCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{lyricsCopied ? t.lyricsCopied : t.lyricsCopy}</span>
+                </button>
+              </div>
+              <div
+                style={{ fontSize: `${lyricsSize}rem` }}
+                className="p-5 bg-burgundy-950/90 rounded-xl border border-gold-500/30 text-parchment-100 font-serif leading-loose whitespace-pre-line"
+              >
                 {mezmur.lyrics}
               </div>
             </div>
