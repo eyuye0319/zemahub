@@ -1,7 +1,7 @@
 // src/components/ChatWidget.tsx
 // The AI chat assistant: a floating button in the bottom-right corner that opens a chat panel.
 import React, { useEffect, useRef, useState } from 'react';
-import { Film, Loader2, MessageCircle, Music2, Play, Send, X } from 'lucide-react';
+import { Film, Loader2, MessageCircle, Music2, Play, RotateCcw, Send, X } from 'lucide-react';
 import { ChatMessage, Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
@@ -83,13 +83,28 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
                 <p className="text-[11px] text-parchment-400 truncate">{t.chatSubtitle}</p>
               </div>
             </div>
-            <button
-              onClick={() => setIsOpen(false)}
-              title={t.chatClose}
-              className="p-2 rounded-lg text-parchment-400 hover:text-white hover:bg-burgundy-900/60 transition-all cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-1 flex-shrink-0">
+              {messages.length > 0 && (
+                <button
+                  onClick={() => {
+                    setMessages([]);
+                    setError(null);
+                  }}
+                  disabled={isSending}
+                  title={t.chatClear}
+                  className="p-2 rounded-lg text-parchment-400 hover:text-white hover:bg-burgundy-900/60 disabled:opacity-40 transition-all cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                onClick={() => setIsOpen(false)}
+                title={t.chatClose}
+                className="p-2 rounded-lg text-parchment-400 hover:text-white hover:bg-burgundy-900/60 transition-all cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {/* Conversation */}
