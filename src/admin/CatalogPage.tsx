@@ -1,5 +1,5 @@
 // src/admin/CatalogPage.tsx — manage mezmurs or films: searchable table + add/edit drawer.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Search, Pencil, Trash2, ExternalLink, Star, X, Sparkles, AlertTriangle, Loader2 } from 'lucide-react';
 import { Mezmur, SpiritualFilm } from '../types';
 import { api } from '../lib/api';
@@ -249,6 +249,7 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
   const [ytError, setYtError] = useState('');
   const [drafting, setDrafting] = useState(false);
   const [drafted, setDrafted] = useState<CatalogDraft | null>(null);
+  const lastDraft = useRef<CatalogDraft | null>(null);
   useEffect(() => {
     setYtInfo(null);
     setYtError('');
@@ -283,6 +284,7 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
         method: 'POST',
         body: { kind, videoTitle: ytInfo.title, channel: ytInfo.channel }
       });
+      const previous = lastDraft.current;
       setForm((f) => ({
         ...f,
         titleAmharic: draft.titleAmharic || f.titleAmharic,
@@ -292,9 +294,10 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
         category: categories.some((c) => c.id === draft.category) ? draft.category : f.category,
         language: draft.language || f.language,
         // Keep a singer the admin typed, but replace one that only came from an earlier draft.
-        creatorAmharic: !f.creatorAmharic || f.creatorAmharic === drafted?.creatorAmharic ? draft.creatorAmharic : f.creatorAmharic,
-        creatorEnglish: !f.creatorEnglish || f.creatorEnglish === drafted?.creatorEnglish ? draft.creatorEnglish : f.creatorEnglish
+        creatorAmharic: !f.creatorAmharic || f.creatorAmharic === previous?.creatorAmharic ? draft.creatorAmharic : f.creatorAmharic,
+        creatorEnglish: !f.creatorEnglish || f.creatorEnglish === previous?.creatorEnglish ? draft.creatorEnglish : f.creatorEnglish
       }));
+      lastDraft.current = draft;
       setDrafted(draft);
     } catch (err) {
       setYtError(err instanceof Error ? err.message : String(err));
