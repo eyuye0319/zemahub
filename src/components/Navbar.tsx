@@ -1,12 +1,13 @@
 // src/components/Navbar.tsx
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Heart, Shield, Menu, X, Music2, Film, Info, Compass, User, LogOut, ChevronRight, LogIn, UserPlus, KeyRound, Trash2 
+  Download, Heart, Shield, Menu, X, Music2, Film, Info, Compass, User, LogOut, ChevronRight, LogIn, UserPlus, KeyRound, Trash2 
 } from 'lucide-react';
 import { Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
 import { useAuth } from '../context/AuthContext';
+import { useInstallApp } from '../lib/install';
 
 interface NavbarProps {
   currentLang: Language;
@@ -33,6 +34,7 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { user, isAdmin, logout, openAuthModal } = useAuth();
+  const { canInstall, install } = useInstallApp();
   
   const userMenuRef = useRef<HTMLDivElement>(null);
   const t = translations[currentLang];
@@ -146,6 +148,19 @@ export default function Navbar({
                 አማ
               </button>
             </div>
+
+            {/* Install as an app (shown only when the browser offers it; on phones it is in the footer) */}
+            {canInstall && (
+              <button
+                type="button"
+                onClick={install}
+                className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-burgundy-950 text-xs font-bold transition-all cursor-pointer"
+                title={t.installApp}
+              >
+                <Download className="w-4 h-4" />
+                <span>{t.installApp}</span>
+              </button>
+            )}
 
             {/* 2. Favorites Heart Icon Button [♡] */}
             <button
