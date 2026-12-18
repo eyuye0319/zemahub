@@ -24,6 +24,7 @@ interface HomeViewProps {
   onSelectMezmur: (m: Mezmur) => void;
   onSelectFilm: (f: SpiritualFilm) => void;
   onNavigate: (tab: string, param?: string) => void;
+  onPlayAll?: (entries: { item: Mezmur | SpiritualFilm; type: 'mezmur' | 'film' }[]) => void;
 }
 
 export default function HomeView({
@@ -38,7 +39,8 @@ export default function HomeView({
   onPlayFilm,
   onSelectMezmur,
   onSelectFilm,
-  onNavigate
+  onNavigate,
+  onPlayAll
 }: HomeViewProps) {
   const t = translations[currentLang];
   const [selectedCategoryTab, setSelectedCategoryTab] = useState('all');
@@ -73,6 +75,7 @@ export default function HomeView({
           films={films}
           onPlayMezmur={onPlayMezmur}
           onPlayFilm={onPlayFilm}
+          onPlayAll={onPlayAll}
         />
 
         {/* 2. Quick Category Browsing Pills */}

@@ -1,7 +1,7 @@
 // src/components/TodayCard.tsx
 // "Today" on the home page: the Ethiopian date, the day's feast and fast, and mezmurs/films that fit it.
 import React, { useMemo } from 'react';
-import { CalendarDays, Film, Music2, Play, Sparkles, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, Film, ListMusic, Music2, Play, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
 import { formatEthiopian } from '../lib/ethiopianCalendar';
@@ -14,9 +14,10 @@ interface TodayCardProps {
   films: SpiritualFilm[];
   onPlayMezmur: (m: Mezmur) => void;
   onPlayFilm: (f: SpiritualFilm) => void;
+  onPlayAll?: (entries: { item: Mezmur | SpiritualFilm; type: 'mezmur' | 'film' }[]) => void;
 }
 
-export default function TodayCard({ currentLang, mezmurs, films, onPlayMezmur, onPlayFilm }: TodayCardProps) {
+export default function TodayCard({ currentLang, mezmurs, films, onPlayMezmur, onPlayFilm, onPlayAll }: TodayCardProps) {
   const t = translations[currentLang];
   const today = useMemo(() => new Date(), []);
   const day = useMemo(() => churchDay(today), [today]);
@@ -79,7 +80,18 @@ export default function TodayCard({ currentLang, mezmurs, films, onPlayMezmur, o
 
         {/* Mezmurs and films for the day */}
         <div className="lg:col-span-3 p-6 sm:p-8 space-y-4">
-          <p className="text-xs font-serif font-bold text-gold-400 uppercase tracking-wider">{t.todayListen}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-serif font-bold text-gold-400 uppercase tracking-wider">{t.todayListen}</p>
+            {onPlayAll && picks.length > 1 && (
+              <button
+                onClick={() => onPlayAll(picks.map(({ item, type }) => ({ item: item as Mezmur | SpiritualFilm, type })))}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-burgundy-950 text-xs font-bold cursor-pointer transition-all"
+              >
+                <ListMusic className="w-4 h-4" />
+                <span>{t.playAll}</span>
+              </button>
+            )}
+          </div>
           <div className="grid sm:grid-cols-2 gap-3">
             {picks.map(({ item, type }) => {
               const Icon = type === 'mezmur' ? Music2 : Film;

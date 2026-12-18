@@ -242,6 +242,7 @@ export default function App() {
             onSelectMezmur={handlePlayMezmur}
             onSelectFilm={handlePlayFilm}
             onNavigate={handleNavigate}
+            onPlayAll={handlePlayAll}
           />
         )}
 
