@@ -22,7 +22,7 @@ import {
 } from "./src/types";
 import { matchMezmurSearch, matchFilmSearch } from "./src/utils/searchHelper";
 import { createStorage } from "./server/storage";
-import { ChatInputError, generateReply, isChatEnabled, keepKnownReferences, parseConversation } from "./server/chatbot";
+import { ChatInputError, generateReply, isChatEnabled, keepKnownReferences, parseAudio, parseConversation, transcribeAudio } from "./server/chatbot";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -986,6 +986,27 @@ app.post("/api/chat", chatRateLimit, async (req, res) => {
     }
     console.error("Chat assistant error:", error);
     res.status(502).json({ error: "The chat assistant could not answer. Please try again." });
+  }
+});
+
+// Voice messages: the browser sends the recording, Gemini returns the words for the message box.
+// (A minute of compressed speech is well under the 1 MB JSON body limit.)
+app.post("/api/chat/transcribe", chatRateLimit, async (req, res) => {
+  if (!isChatEnabled()) {
+    res.status(503).json({ error: "The chat assistant is not available right now." });
+    return;
+  }
+  try {
+    const audio = parseAudio(req.body);
+    const lang = req.body?.lang === "en" ? "en" : "am";
+    res.json({ text: await transcribeAudio(audio, lang) });
+  } catch (error) {
+    if (error instanceof ChatInputError) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    console.error("Voice transcription error:", error);
+    res.status(502).json({ error: "Could not understand the voice message. Please try again." });
   }
 });
 
