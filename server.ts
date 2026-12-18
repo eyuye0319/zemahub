@@ -926,6 +926,41 @@ app.get("/api/admin/comments", requireAdmin, (req, res) => {
   res.json({ comments });
 });
 
+// Adding a video: look up its public details on YouTube (oEmbed, no API key needed) and check for duplicates.
+app.get("/api/admin/youtube-info", requireAdmin, async (req, res) => {
+  const id = String(req.query.id || "");
+  if (!/^[\w-]{11}$/.test(id)) {
+    res.status(400).json({ error: "Invalid YouTube video ID." });
+    return;
+  }
+  const duplicate = db.mezmurs.find(m => m.youtubeVideoId === id)
+    ? { type: "mezmur", item: db.mezmurs.find(m => m.youtubeVideoId === id)! }
+    : db.films.find(f => f.youtubeVideoId === id)
+      ? { type: "film", item: db.films.find(f => f.youtubeVideoId === id)! }
+      : null;
+  try {
+    const oembed = await fetch(
+      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`,
+      { signal: AbortSignal.timeout(8000) }
+    );
+    if (!oembed.ok) {
+      res.status(404).json({ error: "YouTube did not find this video, or it cannot be embedded." });
+      return;
+    }
+    const info = await oembed.json() as { title?: string; author_name?: string };
+    res.json({
+      id,
+      title: info.title || "",
+      channel: info.author_name || "",
+      thumbnailUrl: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+      duplicate: duplicate && { type: duplicate.type, id: duplicate.item.id, titleEnglish: duplicate.item.titleEnglish }
+    });
+  } catch (error) {
+    console.error("YouTube lookup failed:", error);
+    res.status(502).json({ error: "Could not reach YouTube. Please try again." });
+  }
+});
+
 app.post("/api/admin/reset", requireAdmin, (req, res) => {
   db = { ...db, ...seedCatalog() };
   saveDB(db);
