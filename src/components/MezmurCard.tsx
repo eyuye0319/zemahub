@@ -1,6 +1,6 @@
 // src/components/MezmurCard.tsx
 import React from 'react';
-import { Play, Heart, Music2, Eye, ExternalLink } from 'lucide-react';
+import { Play, Heart, Music2, Eye, ExternalLink, BookOpen } from 'lucide-react';
 import { Mezmur, Language } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
@@ -81,8 +81,16 @@ export default function MezmurCard({
 
         {/* Bottom meta stats */}
         <div className="absolute bottom-2.5 inset-x-3 flex items-center justify-between text-[11px] text-parchment-200 font-medium pointer-events-none">
-          <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
-            {mezmur.duration || '5:00'}
+          <span className="flex items-center gap-1.5">
+            <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
+              {mezmur.duration || '5:00'}
+            </span>
+            {mezmur.lyrics?.trim() && (
+              <span className="bg-gold-500/90 text-burgundy-950 font-bold px-2 py-0.5 rounded flex items-center gap-1">
+                <BookOpen className="w-3 h-3" />
+                {t.lyricsBadge}
+              </span>
+            )}
           </span>
           <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1">
             <Eye className="w-3 h-3 text-gold-400" />
