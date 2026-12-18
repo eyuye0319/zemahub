@@ -1,14 +1,15 @@
 // src/components/ChatWidget.tsx
 // The AI chat assistant: a floating button in the bottom-right corner that opens a chat panel.
 import React, { useEffect, useRef, useState } from 'react';
-import { Film, Loader2, MessageCircle, Music2, Play, RotateCcw, Send, X } from 'lucide-react';
+import { Film, Loader2, MessageCircle, Mic, Music2, Play, RotateCcw, Send, Square, X } from 'lucide-react';
 import { ChatMessage, Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
-import { isChatAvailable, sendChat, splitReply } from '../lib/chat';
+import { canRecordVoice, isChatAvailable, sendChat, splitReply, transcribeVoice } from '../lib/chat';
 import { ApiError } from '../lib/api';
 
 const STORAGE_KEY = 'zemahub_chat';
+const MAX_RECORDING_SECONDS = 60;
 
 function loadConversation(): ChatMessage[] {
   try {
@@ -37,6 +38,78 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // ---- Voice messages: record, let Gemini write down the words, put them in the message box ----
+  const [voice, setVoice] = useState<'idle' | 'recording' | 'transcribing'>('idle');
+  const [seconds, setSeconds] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+
+  const startRecording = async () => {
+    setError(null);
+    if (!canRecordVoice()) {
+      setError(t.chatVoiceUnsupported);
+      return;
+    }
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setError(t.chatMicDenied);
+      return;
+    }
+    const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data);
+    };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(track => track.stop());
+      recorderRef.current = null;
+      const recording = new Blob(chunks, { type: recorder.mimeType });
+      if (!recording.size) {
+        setVoice('idle');
+        return;
+      }
+      setVoice('transcribing');
+      try {
+        const text = await transcribeVoice(recording, currentLang);
+        if (text) {
+          setDraft(prev => (prev.trim() ? `${prev.trim()} ${text}` : text));
+          inputRef.current?.focus();
+        } else {
+          setError(t.chatVoiceEmpty);
+        }
+      } catch (err) {
+        setError(!(err instanceof ApiError) ? t.chatOffline : err.status === 429 ? t.chatBusy : t.chatVoiceEmpty);
+      } finally {
+        setVoice('idle');
+      }
+    };
+    recorderRef.current = recorder;
+    recorder.start();
+    setSeconds(0);
+    setVoice('recording');
+  };
+
+  const stopRecording = () => {
+    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+  };
+
+  // Recording timer, with an automatic stop so voice messages stay small.
+  useEffect(() => {
+    if (voice !== 'recording') return;
+    const timer = window.setInterval(() => setSeconds(s => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [voice]);
+
+  useEffect(() => {
+    if (seconds >= MAX_RECORDING_SECONDS) stopRecording();
+  }, [seconds]);
+
+  // Closing the panel stops any recording in progress.
+  useEffect(() => {
+    if (!isOpen) stopRecording();
+  }, [isOpen]);
 
   // Focus the message box when the panel opens; Escape closes it.
   useEffect(() => {
@@ -186,6 +259,27 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
             }}
             className="p-3 border-t border-gold-500/20 bg-burgundy-950/60 flex items-end gap-2"
           >
+            {voice !== 'idle' ? (
+              <div
+                role="status"
+                className="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#12030A] border border-gold-500/25 text-sm text-parchment-300"
+              >
+                {voice === 'recording' ? (
+                  <>
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse flex-shrink-0" />
+                    <span className="truncate">{t.chatListening}</span>
+                    <span className="ml-auto tabular-nums text-parchment-500">
+                      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-gold-400 flex-shrink-0" />
+                    <span className="truncate">{t.chatTranscribing}</span>
+                  </>
+                )}
+              </div>
+            ) : (
             <textarea
               ref={inputRef}
               aria-label={t.chatPlaceholder}
@@ -202,9 +296,24 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
               placeholder={t.chatPlaceholder}
               className="flex-1 resize-none max-h-28 px-3 py-2.5 rounded-xl bg-[#12030A] border border-gold-500/25 text-sm text-parchment-100 placeholder:text-parchment-500 focus:outline-none focus:border-gold-400"
             />
+            )}
+            <button
+              type="button"
+              onClick={voice === 'recording' ? stopRecording : startRecording}
+              disabled={voice === 'transcribing' || isSending}
+              title={voice === 'recording' ? t.chatVoiceStop : t.chatVoiceStart}
+              aria-label={voice === 'recording' ? t.chatVoiceStop : t.chatVoiceStart}
+              className={`p-2.5 rounded-xl border transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                voice === 'recording'
+                  ? 'bg-rose-600 border-rose-400 text-white hover:bg-rose-500 animate-pulse'
+                  : 'bg-transparent border-gold-500/40 text-gold-300 hover:bg-gold-500/10 hover:border-gold-400'
+              }`}
+            >
+              {voice === 'recording' ? <Square className="w-5 h-5 fill-current" /> : <Mic className="w-5 h-5" />}
+            </button>
             <button
               type="submit"
-              disabled={!draft.trim() || isSending}
+              disabled={!draft.trim() || isSending || voice !== 'idle'}
               title={t.chatSend}
               aria-label={t.chatSend}
               className="p-2.5 rounded-xl bg-gold-500 text-burgundy-950 hover:bg-gold-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
