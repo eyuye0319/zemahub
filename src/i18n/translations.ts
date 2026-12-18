@@ -174,7 +174,6 @@ export const translations = {
     adminLyricsLabel: 'የመዝሙር ግጥም (አማርኛ / እንግሊዝኛ)',
 
     // Developer Credit
-    developedBy: 'የተዘጋጀው በውብገዘር አለማየሁ (Wubgzer Alemayehu)',
     allRightsReserved: 'መብቱ በሕግ የተጠበቀ ነው። ዜማሀብ (ZemaHub)',
 
     // Accounts
@@ -422,7 +421,6 @@ export const translations = {
     adminLyricsLabel: 'Lyrics / Hymn Stanzas (Amharic & English)',
 
     // Developer Credit
-    developedBy: 'Developed by Wubgzer Alemayehu',
     allRightsReserved: 'All rights reserved. ZemaHub',
 
     // Accounts
