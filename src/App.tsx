@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 import MediaPlayerModal from './components/MediaPlayerModal';
 import FavoritesDrawer from './components/FavoritesDrawer';
 import AuthModal from './components/AuthModal';
+import ChatWidget from './components/ChatWidget';
 import { useAuth } from './context/AuthContext';
 import { api } from './lib/api';
 import HomeView from './pages/HomeView';
@@ -300,6 +301,9 @@ export default function App() {
 
       {/* 6. Sign-in / Registration Modal */}
       <AuthModal currentLang={currentLang} />
+
+      {/* 7. AI Chat Assistant */}
+      <ChatWidget currentLang={currentLang} />
 
     </div>
   );
