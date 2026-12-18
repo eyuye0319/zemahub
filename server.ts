@@ -22,6 +22,7 @@ import {
 } from "./src/types";
 import { matchMezmurSearch, matchFilmSearch } from "./src/utils/searchHelper";
 import { createStorage } from "./server/storage";
+import { ChatInputError, generateReply, isChatEnabled, keepKnownReferences, parseConversation } from "./server/chatbot";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -929,6 +930,34 @@ app.post("/api/admin/reset", requireAdmin, (req, res) => {
   db = { ...db, ...seedCatalog() };
   saveDB(db);
   res.json({ message: "Catalog reset to authentic seed data successfully" });
+});
+
+// ---------------- AI CHAT ASSISTANT ---------------- //
+
+// Lets the website show the chat button only when a Gemini key is configured.
+app.get("/api/chat/status", (req, res) => {
+  res.json({ enabled: isChatEnabled() });
+});
+
+app.post("/api/chat", async (req, res) => {
+  if (!isChatEnabled()) {
+    res.status(503).json({ error: "The chat assistant is not available right now." });
+    return;
+  }
+  try {
+    const turns = parseConversation(req.body);
+    const lang = req.body?.lang === "en" ? "en" : "am";
+    const catalog = { mezmurs: db.mezmurs, films: db.films };
+    const reply = keepKnownReferences(await generateReply(turns, lang, catalog), catalog);
+    res.json({ reply });
+  } catch (error) {
+    if (error instanceof ChatInputError) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    console.error("Chat assistant error:", error);
+    res.status(502).json({ error: "The chat assistant could not answer. Please try again." });
+  }
 });
 
 // ---------------- PUBLIC PAGES ---------------- //
