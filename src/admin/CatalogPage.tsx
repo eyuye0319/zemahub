@@ -252,6 +252,7 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
   useEffect(() => {
     setYtInfo(null);
     setYtError('');
+    setDrafted(null);
     if (!videoId || (item && item.youtubeVideoId === videoId)) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
@@ -290,8 +291,9 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
         descriptionEnglish: draft.descriptionEnglish || f.descriptionEnglish,
         category: categories.some((c) => c.id === draft.category) ? draft.category : f.category,
         language: draft.language || f.language,
-        creatorAmharic: f.creatorAmharic || draft.creatorAmharic,
-        creatorEnglish: f.creatorEnglish || draft.creatorEnglish
+        // Keep a singer the admin typed, but replace one that only came from an earlier draft.
+        creatorAmharic: !f.creatorAmharic || f.creatorAmharic === drafted?.creatorAmharic ? draft.creatorAmharic : f.creatorAmharic,
+        creatorEnglish: !f.creatorEnglish || f.creatorEnglish === drafted?.creatorEnglish ? draft.creatorEnglish : f.creatorEnglish
       }));
       setDrafted(draft);
     } catch (err) {
