@@ -1,8 +1,9 @@
 // src/components/Footer.tsx
 import React from 'react';
-import { Heart, Music2, Film, Search, ExternalLink, Globe, Shield, Sparkles } from 'lucide-react';
+import { Heart, Music2, Film, Search, ExternalLink, Globe, Shield, Sparkles, Download } from 'lucide-react';
 import { Language } from '../types';
 import { translations } from '../i18n/translations';
+import { useInstallApp } from '../lib/install';
 import EthiopianCross from './EthiopianCross';
 
 interface FooterProps {
@@ -13,6 +14,7 @@ interface FooterProps {
 
 export default function Footer({ currentLang, onLanguageChange, onNavigate }: FooterProps) {
   const t = translations[currentLang];
+  const { canInstall, showIosHint, install } = useInstallApp();
 
   // Extra bottom space (pb-28) so the floating chat button never covers the footer links.
   return (
@@ -201,6 +203,19 @@ export default function Footer({ currentLang, onLanguageChange, onNavigate }: Fo
               {currentLang === 'am' ? 'የግላዊነት ፖሊሲ' : 'Privacy Policy'}
             </a>
           </p>
+
+          {/* Install as an app */}
+          {canInstall && (
+            <button
+              type="button"
+              onClick={install}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-burgundy-950 font-bold transition-all cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>{t.installApp}</span>
+            </button>
+          )}
+          {showIosHint && <p className="text-parchment-400 max-w-xs text-center sm:text-left">{t.installIosHint}</p>}
 
           {/* Source code link */}
           <div className="flex items-center gap-2 bg-[#26060E] px-4 py-2 rounded-xl border border-gold-500/30 text-parchment-200">
