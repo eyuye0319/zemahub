@@ -1,12 +1,28 @@
 // src/admin/CatalogPage.tsx — manage mezmurs or films: searchable table + add/edit drawer.
-import React, { useMemo, useState } from 'react';
-import { Plus, Search, Pencil, Trash2, ExternalLink, Star, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Plus, Search, Pencil, Trash2, ExternalLink, Star, X, Sparkles, AlertTriangle, Loader2 } from 'lucide-react';
 import { Mezmur, SpiritualFilm } from '../types';
 import { api } from '../lib/api';
 import { useAdmin } from './AdminApp';
 
 type Kind = 'mezmur' | 'film';
 type Item = Mezmur | SpiritualFilm;
+
+interface YoutubeInfo {
+  id: string;
+  title: string;
+  channel: string;
+  duplicate: { type: Kind; id: string; titleEnglish: string } | null;
+}
+
+interface CatalogDraft {
+  titleAmharic: string;
+  titleEnglish: string;
+  descriptionAmharic: string;
+  descriptionEnglish: string;
+  category: string;
+  language: string;
+}
 
 /** Accepts a YouTube link in any common form (watch, youtu.be, shorts, embed) or a bare video ID. */
 export function extractYoutubeId(input: string) {
@@ -224,6 +240,62 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
   const videoId = extractYoutubeId(form.youtube);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
 
+  // Look the video up on YouTube once a valid link is pasted: shows its real title and warns about duplicates.
+  const [ytInfo, setYtInfo] = useState<YoutubeInfo | null>(null);
+  const [ytLoading, setYtLoading] = useState(false);
+  const [ytError, setYtError] = useState('');
+  const [drafting, setDrafting] = useState(false);
+  const [drafted, setDrafted] = useState(false);
+  useEffect(() => {
+    setYtInfo(null);
+    setYtError('');
+    if (!videoId || (item && item.youtubeVideoId === videoId)) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setYtLoading(true);
+      try {
+        const info = await api<YoutubeInfo>(`/api/admin/youtube-info?id=${encodeURIComponent(videoId)}`);
+        if (cancelled) return;
+        setYtInfo(info);
+        setForm((f) => (f.sourceChannel ? f : { ...f, sourceChannel: info.channel }));
+      } catch (err) {
+        if (!cancelled) setYtError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (!cancelled) setYtLoading(false);
+      }
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [videoId, item]);
+
+  const draftWithAi = async () => {
+    if (!ytInfo) return;
+    setDrafting(true);
+    setYtError('');
+    try {
+      const draft = await api<CatalogDraft>('/api/admin/draft-entry', {
+        method: 'POST',
+        body: { kind, videoTitle: ytInfo.title, channel: ytInfo.channel }
+      });
+      setForm((f) => ({
+        ...f,
+        titleAmharic: draft.titleAmharic || f.titleAmharic,
+        titleEnglish: draft.titleEnglish || f.titleEnglish,
+        descriptionAmharic: draft.descriptionAmharic || f.descriptionAmharic,
+        descriptionEnglish: draft.descriptionEnglish || f.descriptionEnglish,
+        category: categories.some((c) => c.id === draft.category) ? draft.category : f.category,
+        language: draft.language || f.language
+      }));
+      setDrafted(true);
+    } catch (err) {
+      setYtError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setDrafting(false);
+    }
+  };
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.titleAmharic.trim() || !videoId) {
@@ -284,6 +356,36 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
           </Field>
           {videoId && (
             <img src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`} alt="" className="w-full aspect-video object-cover rounded-xl border border-gold-500/30" />
+          )}
+          {ytLoading && (
+            <p className="flex items-center gap-2 text-xs text-parchment-300">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" /> {s.ytLooking}
+            </p>
+          )}
+          {ytError && <p className="text-xs text-rose-300">{ytError}</p>}
+          {ytInfo && (
+            <div className="rounded-xl border border-gold-500/25 bg-[#120205] p-3 space-y-2">
+              <p className="text-sm text-parchment-100">
+                <span className="text-parchment-300">{s.ytFound} </span>
+                {ytInfo.title}
+                {ytInfo.channel && <span className="text-parchment-300"> · {ytInfo.channel}</span>}
+              </p>
+              {ytInfo.duplicate && ytInfo.duplicate.id !== item?.id && (
+                <p className="flex items-start gap-2 text-xs text-amber-300">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0" /> {s.ytDuplicate(ytInfo.duplicate.titleEnglish)}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={draftWithAi}
+                disabled={drafting}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gold-500/15 border border-gold-500/40 text-gold-300 text-xs font-semibold hover:bg-gold-500/25 disabled:opacity-60 cursor-pointer"
+              >
+                {drafting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {drafting ? s.ytDrafting : s.ytDraft}
+              </button>
+              {drafted && <p className="text-xs text-amber-200/90">{s.ytDrafted}</p>}
+            </div>
           )}
 
           <div className="grid sm:grid-cols-2 gap-3">
