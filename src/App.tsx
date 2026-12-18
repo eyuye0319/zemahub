@@ -313,6 +313,12 @@ export default function App() {
         onToggleFavorite={handleToggleFavorite}
         relatedItems={relatedItems}
         onSelectRelated={(item) => handleSelectMedia(item, activeMediaType)}
+        queue={queue ? {
+          position: queue.index + 1,
+          total: queue.entries.length,
+          next: queue.entries[queue.index + 1]?.item
+        } : undefined}
+        onQueueStep={handleQueueStep}
       />
 
       {/* 5. Favorites Drawer */}

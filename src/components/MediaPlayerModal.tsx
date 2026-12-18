@@ -1,13 +1,14 @@
 // src/components/MediaPlayerModal.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
-  X, ExternalLink, Heart, BookOpen, Layers, Play, AlertCircle, RefreshCw, MessageSquare, Copy, Check
+  X, ExternalLink, Heart, BookOpen, Layers, Play, AlertCircle, RefreshCw, MessageSquare, Copy, Check, SkipBack, SkipForward, ListMusic
 } from 'lucide-react';
 import { Mezmur, SpiritualFilm, Language } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
 import ShareMenu from './ShareMenu';
 import CommentsSection from './CommentsSection';
+import { useYouTubeEnded } from '../lib/youtube';
 
 interface MediaPlayerModalProps {
   media: Mezmur | SpiritualFilm | null;
@@ -18,6 +19,9 @@ interface MediaPlayerModalProps {
   onToggleFavorite: (id: string) => void;
   relatedItems?: (Mezmur | SpiritualFilm)[];
   onSelectRelated?: (item: Mezmur | SpiritualFilm) => void;
+  /** Set while "Play all" is playing a list. */
+  queue?: { position: number; total: number; next?: Mezmur | SpiritualFilm };
+  onQueueStep?: (step: 1 | -1) => void;
 }
 
 export default function MediaPlayerModal({
@@ -28,8 +32,11 @@ export default function MediaPlayerModal({
   isFavorite,
   onToggleFavorite,
   relatedItems = [],
-  onSelectRelated
+  onSelectRelated,
+  queue,
+  onQueueStep
 }: MediaPlayerModalProps) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [activeTab, setActiveTab] = useState<'info' | 'lyrics' | 'related' | 'comments'>('info');
   const [commentCount, setCommentCount] = useState<number | null>(null);
   const [embedError, setEmbedError] = useState(false);
@@ -71,6 +78,11 @@ export default function MediaPlayerModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
+  // In "Play all", move on to the next item when the video finishes.
+  useYouTubeEnded(iframeRef, () => {
+    if (queue?.next) onQueueStep?.(1);
+  }, media ? `${media.id}-${iframeKey}` : null);
+
 
   if (!media) return null;
 
@@ -91,7 +103,7 @@ export default function MediaPlayerModal({
   const videoId = (media.youtubeVideoId || '').trim();
   const directYoutubeUrl = media.youtubeUrl || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : 'https://www.youtube.com');
   const embedUrl = videoId
-    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
     : '';
 
   const handleReloadIframe = () => {
@@ -162,6 +174,40 @@ export default function MediaPlayerModal({
 
         </div>
 
+        {/* "Play all" queue controls */}
+        {queue && (
+          <div className="px-4 py-2 sm:px-6 bg-[#12030A] border-b border-gold-500/20 flex items-center gap-3 text-xs">
+            <ListMusic className="w-4 h-4 text-gold-400 flex-shrink-0" />
+            <span className="font-semibold text-gold-300 tabular-nums flex-shrink-0">{t.queuePosition(queue.position, queue.total)}</span>
+            {queue.next && (
+              <span className="hidden sm:block min-w-0 truncate text-parchment-400">
+                {t.upNext} {currentLang === 'am' ? queue.next.titleAmharic : queue.next.titleEnglish}
+              </span>
+            )}
+            <div className="ml-auto flex items-center gap-1.5 flex-shrink-0">
+              <button
+                onClick={() => onQueueStep?.(-1)}
+                disabled={queue.position <= 1}
+                title={t.playPrevious}
+                aria-label={t.playPrevious}
+                className="p-1.5 rounded-lg border border-gold-500/30 text-gold-300 hover:bg-gold-500/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <SkipBack className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onQueueStep?.(1)}
+                disabled={!queue.next}
+                title={t.playNext}
+                aria-label={t.playNext}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gold-500 text-burgundy-950 font-bold hover:bg-gold-400 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <span>{t.playNext}</span>
+                <SkipForward className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Media Player Area */}
         <div className="relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden">
           {embedError || !videoId ? (
@@ -216,6 +262,7 @@ export default function MediaPlayerModal({
             /* Active YouTube Iframe */
             <div className="relative w-full h-full">
               <iframe
+                ref={iframeRef}
                 key={`${media.id}-${iframeKey}`}
                 src={embedUrl}
                 title={title}
