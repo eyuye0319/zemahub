@@ -1,6 +1,6 @@
 // src/admin/OverviewPage.tsx — dashboard home: key numbers and recent activity.
 import React, { useEffect, useState } from 'react';
-import { Music2, Film, Users, MessageSquare, Eye, Share2, ArrowRight } from 'lucide-react';
+import { Music2, Film, Users, MessageSquare, Eye, Share2, ArrowRight, BookOpen } from 'lucide-react';
 import { MediaComment, PublicUser } from '../types';
 import { api } from '../lib/api';
 import { useAdmin } from './AdminApp';
@@ -27,7 +27,9 @@ export default function OverviewPage() {
     { label: s.statUsers, value: users.length, icon: Users, path: '/admin/users' },
     { label: s.statComments, value: comments.length, icon: MessageSquare, path: '/admin/comments' },
     { label: s.statViews, value: all.reduce((sum, i) => sum + (i.views || 0), 0), icon: Eye },
-    { label: s.statShares, value: all.reduce((sum, i) => sum + (i.shares || 0), 0), icon: Share2 }
+    { label: s.statShares, value: all.reduce((sum, i) => sum + (i.shares || 0), 0), icon: Share2 },
+    // Lyrics are typed in by admins (only real, verified text), so show how many are still missing.
+    { label: s.statMissingLyrics, value: mezmurs.filter(m => !m.lyrics?.trim()).length, icon: BookOpen, path: '/admin/mezmur' }
   ];
   const newestUsers = [...users].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
   const topViewed = [...all].sort((a, b) => b.views - a.views).slice(0, 5);
