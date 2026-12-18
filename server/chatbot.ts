@@ -117,6 +117,32 @@ export function parseConversation(body: unknown): ChatMessage[] {
   return turns;
 }
 
+// ---------------- Lyrics search ---------------- //
+
+// Lowercase words without Latin or Ethiopic punctuation (። ፣ ፤ ፥ ፦ ፧).
+const words = (text: string) =>
+  text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+
+/** Finds mezmurs whose lyrics contain a line the visitor quoted (at least 3 words, most of the line). */
+export function findLyricMatches(message: string, catalog: ChatCatalog, limit = 3) {
+  const said = new Set(words(message));
+  if (said.size < 3) return [];
+  const matches: { id: string; line: string; score: number }[] = [];
+  for (const m of catalog.mezmurs) {
+    if (!m.lyrics) continue;
+    let best = { line: '', score: 0 };
+    for (const line of m.lyrics.split(/\n+/)) {
+      const lineWords = words(line);
+      if (lineWords.length < 3) continue;
+      const hits = lineWords.filter(w => said.has(w)).length;
+      const score = hits / lineWords.length;
+      if (hits >= 3 && score > best.score) best = { line: line.trim(), score };
+    }
+    if (best.score >= 0.6) matches.push({ id: m.id, ...best });
+  }
+  return matches.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
 // ---------------- Gemini call ---------------- //
 
 export async function generateReply(turns: ChatMessage[], lang: Language, catalog: ChatCatalog): Promise<string> {
@@ -124,11 +150,16 @@ export async function generateReply(turns: ChatMessage[], lang: Language, catalo
   const siteLanguage = lang === 'am'
     ? 'The visitor is using the Amharic version of the site; if their language is unclear, reply in Amharic.'
     : 'The visitor is using the English version of the site; if their language is unclear, reply in English.';
+  // If the visitor quoted a hymn line, tell the model which mezmur it comes from instead of letting it guess.
+  const lyricMatches = findLyricMatches(turns[turns.length - 1].text, catalog);
+  const lyricNote = lyricMatches.length
+    ? `\n\nThe visitor's latest message matches these mezmur lyrics:\n${lyricMatches.map(x => `[[mezmur:${x.id}]] — "${x.line}"`).join('\n')}\nIf they are asking which hymn a line is from, recommend these.`
+    : '';
   const response = await getClient().models.generateContent({
     model,
     contents: turns.map(t => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] })),
     config: {
-      systemInstruction: `${buildSystemInstruction(catalog)}\n\n${siteLanguage}`,
+      systemInstruction: `${buildSystemInstruction(catalog)}\n\n${siteLanguage}${lyricNote}`,
       temperature: 0.6,
       // Gemini 3 models think before answering; a low level keeps replies quick for a chat box.
       ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {})
