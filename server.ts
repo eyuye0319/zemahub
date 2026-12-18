@@ -1012,6 +1012,23 @@ app.post("/api/chat/transcribe", chatRateLimit, async (req, res) => {
 
 // ---------------- PUBLIC PAGES ---------------- //
 
+// ---------------- SEARCH ENGINES ---------------- //
+
+// The site's public address, e.g. https://zemahub-orthodox.onrender.com (SITE_URL overrides it).
+const siteUrl = (req: Request) => (process.env.SITE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/+$/, "");
+
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send([
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /api/",
+    "",
+    `Sitemap: ${siteUrl(req)}/sitemap.xml`,
+    ""
+  ].join("\n"));
+});
+
 // Android App Links: lets links to /watch/... open in the ZemaHub app. ANDROID_SHA256_FINGERPRINTS holds the
 // app signing certificate fingerprint(s), comma-separated (from `eas credentials -p android` / Play Console).
 app.get("/.well-known/assetlinks.json", (req, res) => {
