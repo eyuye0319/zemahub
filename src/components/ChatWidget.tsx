@@ -1,10 +1,11 @@
 // src/components/ChatWidget.tsx
 // The AI chat assistant: a floating button in the bottom-right corner that opens a chat panel.
 import React, { useState } from 'react';
-import { MessageCircle, X } from 'lucide-react';
+import { Loader2, MessageCircle, Send, X } from 'lucide-react';
 import { ChatMessage, Language } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
+import { sendChat } from '../lib/chat';
 
 interface ChatWidgetProps {
   currentLang: Language;
@@ -14,6 +15,25 @@ export default function ChatWidget({ currentLang }: ChatWidgetProps) {
   const t = translations[currentLang];
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState('');
+  const [isSending, setIsSending] = useState(false);
+
+  const send = async (text: string) => {
+    const message = text.trim();
+    if (!message || isSending) return;
+    const conversation: ChatMessage[] = [...messages, { role: 'user', text: message }];
+    setMessages(conversation);
+    setDraft('');
+    setIsSending(true);
+    try {
+      const reply = await sendChat(conversation, currentLang);
+      setMessages([...conversation, { role: 'assistant', text: reply || t.chatError }]);
+    } catch {
+      setMessages([...conversation, { role: 'assistant', text: t.chatError }]);
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3">
@@ -45,7 +65,45 @@ export default function ChatWidget({ currentLang }: ChatWidgetProps) {
             {messages.map((m, i) => (
               <Bubble key={i} role={m.role}>{m.text}</Bubble>
             ))}
+            {isSending && (
+              <div className="flex items-center gap-2 text-xs text-parchment-400 pl-1">
+                <Loader2 className="w-4 h-4 animate-spin text-gold-400" />
+                <span>{t.chatThinking}</span>
+              </div>
+            )}
           </div>
+
+          {/* Message box */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(draft);
+            }}
+            className="p-3 border-t border-gold-500/20 bg-burgundy-950/60 flex items-end gap-2"
+          >
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  send(draft);
+                }
+              }}
+              rows={1}
+              maxLength={1000}
+              placeholder={t.chatPlaceholder}
+              className="flex-1 resize-none max-h-28 px-3 py-2.5 rounded-xl bg-[#12030A] border border-gold-500/25 text-sm text-parchment-100 placeholder:text-parchment-500 focus:outline-none focus:border-gold-400"
+            />
+            <button
+              type="submit"
+              disabled={!draft.trim() || isSending}
+              title={t.chatSend}
+              className="p-2.5 rounded-xl bg-gold-500 text-burgundy-950 hover:bg-gold-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+            >
+              <Send className="w-5 h-5" />
+            </button>
+          </form>
         </div>
       )}
 
