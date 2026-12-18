@@ -262,13 +262,13 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
             {voice !== 'idle' ? (
               <div
                 role="status"
-                className="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#12030A] border border-gold-500/25 text-sm text-parchment-300"
+                className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#12030A] border border-gold-500/25 text-sm text-parchment-300"
               >
                 {voice === 'recording' ? (
                   <>
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse flex-shrink-0" />
                     <span className="truncate">{t.chatListening}</span>
-                    <span className="ml-auto tabular-nums text-parchment-500">
+                    <span className="ml-auto flex-shrink-0 tabular-nums text-parchment-500">
                       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
                     </span>
                   </>
