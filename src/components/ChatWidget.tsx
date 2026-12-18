@@ -142,19 +142,6 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
           {/* Conversation */}
           <div ref={scrollRef} aria-live="polite" className="flex-1 overflow-y-auto p-4 space-y-3">
             <Bubble role="assistant">{t.chatWelcome}</Bubble>
-            {messages.length === 0 && (
-              <div className="flex flex-col items-start gap-2 pt-1">
-                {[t.chatSuggestion1, t.chatSuggestion2, t.chatSuggestion3].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => send(s)}
-                    className="px-3 py-1.5 rounded-full border border-gold-500/40 text-xs text-gold-300 hover:bg-gold-500/10 hover:border-gold-400 text-left transition-all cursor-pointer"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
             {messages.map((m, i) => (
               <Bubble key={i} role={m.role} wide={m.role === 'assistant' && m.text.includes('[[')}>
                 {m.role === 'user'
