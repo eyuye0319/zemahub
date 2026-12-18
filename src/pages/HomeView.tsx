@@ -9,6 +9,7 @@ import Hero from '../components/Hero';
 import MezmurCard from '../components/MezmurCard';
 import FilmCard from '../components/FilmCard';
 import EthiopianCross from '../components/EthiopianCross';
+import TodayCard from '../components/TodayCard';
 
 interface HomeViewProps {
   currentLang: Language;
@@ -64,6 +65,15 @@ export default function HomeView({
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+
+        {/* Today in the church calendar */}
+        <TodayCard
+          currentLang={currentLang}
+          mezmurs={mezmurs}
+          films={films}
+          onPlayMezmur={onPlayMezmur}
+          onPlayFilm={onPlayFilm}
+        />
 
         {/* 2. Quick Category Browsing Pills */}
         <section className="space-y-6">
