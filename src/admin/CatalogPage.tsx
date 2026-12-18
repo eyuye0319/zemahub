@@ -22,6 +22,9 @@ interface CatalogDraft {
   descriptionEnglish: string;
   category: string;
   language: string;
+  creatorAmharic: string;
+  creatorEnglish: string;
+  looksOrthodox: boolean;
 }
 
 /** Accepts a YouTube link in any common form (watch, youtu.be, shorts, embed) or a bare video ID. */
@@ -245,7 +248,7 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
   const [ytLoading, setYtLoading] = useState(false);
   const [ytError, setYtError] = useState('');
   const [drafting, setDrafting] = useState(false);
-  const [drafted, setDrafted] = useState(false);
+  const [drafted, setDrafted] = useState<CatalogDraft | null>(null);
   useEffect(() => {
     setYtInfo(null);
     setYtError('');
@@ -286,9 +289,11 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
         descriptionAmharic: draft.descriptionAmharic || f.descriptionAmharic,
         descriptionEnglish: draft.descriptionEnglish || f.descriptionEnglish,
         category: categories.some((c) => c.id === draft.category) ? draft.category : f.category,
-        language: draft.language || f.language
+        language: draft.language || f.language,
+        creatorAmharic: f.creatorAmharic || draft.creatorAmharic,
+        creatorEnglish: f.creatorEnglish || draft.creatorEnglish
       }));
-      setDrafted(true);
+      setDrafted(draft);
     } catch (err) {
       setYtError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -384,6 +389,11 @@ function ItemDrawer({ kind, item, defaultCategory, onClose }: { kind: Kind; item
                 {drafting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                 {drafting ? s.ytDrafting : s.ytDraft}
               </button>
+              {drafted && !drafted.looksOrthodox && (
+                <p className="flex items-start gap-2 text-xs text-rose-300">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0" /> {s.ytNotOrthodox}
+                </p>
+              )}
               {drafted && <p className="text-xs text-amber-200/90">{s.ytDrafted}</p>}
             </div>
           )}
