@@ -226,6 +226,24 @@ export const translations = {
     adminYou: 'እርስዎ',
     adminNoComments: 'እስካሁን ምንም አስተያየት አልተሰጠም።',
     adminJoined: 'የተመዘገቡበት',
+
+    // AI chat assistant
+    chatOpen: 'ረዳቱን ይጠይቁ',
+    chatTitle: 'የዜማሀብ ረዳት',
+    chatSubtitle: 'መዝሙር፣ ፊልም ወይም ጥያቄ — ይጠይቁኝ',
+    chatWelcome: 'ሰላም! እኔ የዜማሀብ ረዳት ነኝ። መዝሙሮችንና መንፈሳዊ ፊልሞችን እንዲያገኙ፣ ስለ ኦርቶዶክስ ተዋሕዶ እምነት እንዲሁም ድረ-ገጹን ስለመጠቀም ልረዳዎ እችላለሁ።',
+    chatSuggestion1: 'ስለ ቅድስት ድንግል ማርያም መዝሙር ይጠቁሙኝ',
+    chatSuggestion2: 'የቅዱስ ያሬድ ዝማሬ ምንድን ነው?',
+    chatSuggestion3: 'የተወደዱ መዝሙሮቼን እንዴት አስቀምጣለሁ?',
+    chatPlaceholder: 'መልእክትዎን ይጻፉ...',
+    chatSend: 'ላክ',
+    chatClose: 'ዝጋ',
+    chatClear: 'አዲስ ውይይት',
+    chatThinking: 'እያሰበ ነው...',
+    chatPlay: 'አጫውት',
+    chatError: 'ይቅርታ፣ አሁን መመለስ አልቻልኩም። እባክዎ እንደገና ይሞክሩ።',
+    chatOffline: 'ከበይነመረብ ጋር መገናኘት አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።',
+    chatDisclaimer: 'ረዳቱ በሰው ሰራሽ አስተውሎት (AI) የሚሠራ ሲሆን ሊሳሳት ይችላል። ለመንፈሳዊ ምክር የንስሐ አባትዎን ያማክሩ።',
   },
   en: {
     // Brand
