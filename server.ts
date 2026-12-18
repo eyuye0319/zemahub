@@ -1075,6 +1075,23 @@ function shareTarget(req: Request) {
 }
 
 // Give link previews (Telegram, WhatsApp, Facebook) the shared item's title and thumbnail.
+// schema.org VideoObject data, which search engines use for video results.
+function videoStructuredData(media: Mezmur | SpiritualFilm, canonicalUrl: string) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: `${media.titleAmharic} — ${media.titleEnglish}`,
+    description: media.descriptionEnglish || media.descriptionAmharic || media.titleEnglish,
+    thumbnailUrl: [media.thumbnailUrl],
+    uploadDate: media.createdAt,
+    embedUrl: `https://www.youtube.com/embed/${media.youtubeVideoId}`,
+    url: canonicalUrl,
+    inLanguage: media.language === "English" ? "en" : media.language === "Amharic" ? "am" : "gez"
+  };
+  // "<" is escaped so the JSON can never close the script tag early.
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+}
+
 function injectShareMeta(html: string, req: Request) {
   const target = shareTarget(req);
   const media = findMedia(target.type, target.id);
@@ -1089,7 +1106,8 @@ function injectShareMeta(html: string, req: Request) {
     `<meta property="og:type" content="${target.type === "film" ? "video.movie" : "music.song"}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${escapeHtml(media.thumbnailUrl)}" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    videoStructuredData(media, canonical)
   ].join("\n    ");
   return html
     .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
