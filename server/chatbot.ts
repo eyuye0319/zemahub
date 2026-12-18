@@ -1,7 +1,24 @@
 // server/chatbot.ts
 // The ZemaHub chat assistant: instructions, catalog knowledge and the Gemini call.
 
+import { GoogleGenAI } from '@google/genai';
 import type { Mezmur, SpiritualFilm } from '../src/types';
+
+const DEFAULT_MODEL = 'gemini-3.5-flash';
+
+let client: GoogleGenAI | null = null;
+
+/** The assistant is available only when the server has a Gemini API key. */
+export function isChatEnabled(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY?.trim());
+}
+
+function getClient(): GoogleGenAI {
+  if (!client) client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!.trim() });
+  return client;
+}
+
+const chatModel = () => process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
 
 export interface ChatCatalog {
   mezmurs: Mezmur[];
