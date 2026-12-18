@@ -188,6 +188,7 @@ export async function transcribeAudio(audio: { mimeType: string; data: string },
         {
           text: `Transcribe this voice message exactly as spoken. It is most likely in ${lang === 'am' ? 'Amharic' : 'English'}, but may be in Amharic or English. ` +
             'Write Amharic in Ge\'ez script (ፊደል). Return only the transcription, with no quotes, labels or translation. ' +
+            'Words often used on this site: mezmur (መዝሙር), Mariam (ማርያም), St. Yared (ቅዱስ ያሬድ), Kidane Mihret (ኪዳነ ምሕረት), Tewahedo (ተዋሕዶ), zema (ዜማ), mahlet (ማኅሌት), gedl (ገድል). ' +
             'If there is no clear speech, return an empty response.'
         }
       ]
