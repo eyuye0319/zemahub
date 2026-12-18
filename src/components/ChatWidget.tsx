@@ -1,6 +1,6 @@
 // src/components/ChatWidget.tsx
 // The AI chat assistant: a floating button in the bottom-right corner that opens a chat panel.
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Film, Loader2, MessageCircle, Music2, Play, Send, X } from 'lucide-react';
 import { ChatMessage, Language, Mezmur, SpiritualFilm } from '../types';
 import { translations } from '../i18n/translations';
@@ -20,6 +20,13 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [messages, isSending, isOpen]);
 
   const send = async (text: string) => {
     const message = text.trim();
@@ -63,7 +70,7 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
           </div>
 
           {/* Conversation */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
             <Bubble role="assistant">{t.chatWelcome}</Bubble>
             {messages.length === 0 && (
               <div className="flex flex-col items-start gap-2 pt-1">
