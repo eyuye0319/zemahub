@@ -334,6 +334,10 @@ export default function App() {
         onPlayFilm={handlePlayFilm}
         onRemoveFavorite={handleToggleFavorite}
         onClearAll={handleClearFavorites}
+        onPlayAll={(favMezmurs, favFilms) => handlePlayAll([
+          ...favMezmurs.map(item => ({ item, type: 'mezmur' as const })),
+          ...favFilms.map(item => ({ item, type: 'film' as const }))
+        ])}
       />
 
       {/* 6. Sign-in / Registration Modal */}

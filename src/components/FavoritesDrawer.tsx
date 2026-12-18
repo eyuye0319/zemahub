@@ -1,6 +1,6 @@
 // src/components/FavoritesDrawer.tsx
 import React from 'react';
-import { X, Heart, Trash2, Play, Music2, Film } from 'lucide-react';
+import { X, Heart, Trash2, Play, Music2, Film, ListMusic } from 'lucide-react';
 import { Mezmur, SpiritualFilm, Language } from '../types';
 import { translations } from '../i18n/translations';
 import EthiopianCross from './EthiopianCross';
@@ -16,6 +16,8 @@ interface FavoritesDrawerProps {
   onPlayFilm: (film: SpiritualFilm) => void;
   onRemoveFavorite: (id: string) => void;
   onClearAll: () => void;
+  /** Plays all favorites one after another. */
+  onPlayAll?: (mezmurs: Mezmur[], films: SpiritualFilm[]) => void;
 }
 
 export default function FavoritesDrawer({
@@ -28,7 +30,8 @@ export default function FavoritesDrawer({
   onPlayMezmur,
   onPlayFilm,
   onRemoveFavorite,
-  onClearAll
+  onClearAll,
+  onPlayAll
 }: FavoritesDrawerProps) {
   if (!isOpen) return null;
 
@@ -212,12 +215,25 @@ export default function FavoritesDrawer({
                 <span>{currentLang === 'am' ? 'ሁሉንም አጽዳ' : 'Clear All'}</span>
               </button>
 
-              <button
-                onClick={onClose}
-                className="px-4 py-2 bg-gold-500 hover:bg-gold-400 text-burgundy-950 font-serif font-bold text-xs rounded-lg transition-all cursor-pointer"
-              >
-                {t.close}
-              </button>
+              {onPlayAll && totalCount > 1 ? (
+                <button
+                  onClick={() => {
+                    onPlayAll(favoriteMezmurs, favoriteFilms);
+                    onClose();
+                  }}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-gold-500 hover:bg-gold-400 text-burgundy-950 font-serif font-bold text-xs rounded-lg transition-all cursor-pointer"
+                >
+                  <ListMusic className="w-4 h-4" />
+                  <span>{t.playAll} ({totalCount})</span>
+                </button>
+              ) : (
+                <button
+                  onClick={onClose}
+                  className="px-4 py-2 bg-gold-500 hover:bg-gold-400 text-burgundy-950 font-serif font-bold text-xs rounded-lg transition-all cursor-pointer"
+                >
+                  {t.close}
+                </button>
+              )}
             </div>
           )}
 
