@@ -1,12 +1,16 @@
 // src/lib/youtube.ts
 // Detects when an embedded YouTube video finishes, so "Play all" can move on to the next item.
 // Uses the embed's postMessage protocol (needs enablejsapi=1 in the embed URL); no extra script is loaded.
-import { RefObject, useEffect } from 'react';
+import { RefObject, useEffect, useRef } from 'react';
 
 const ENDED = 0;
 
 /** Calls onEnded when the video in the given YouTube iframe finishes playing. */
 export function useYouTubeEnded(iframeRef: RefObject<HTMLIFrameElement | null>, onEnded: () => void, key: unknown) {
+  // Always call the newest handler, without re-subscribing every render.
+  const handler = useRef(onEnded);
+  handler.current = onEnded;
+
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
@@ -35,7 +39,7 @@ export function useYouTubeEnded(iframeRef: RefObject<HTMLIFrameElement | null>, 
         : undefined;
       if (state === ENDED && !fired) {
         fired = true;
-        onEnded();
+        handler.current();
       }
     };
     window.addEventListener('message', onMessage);
