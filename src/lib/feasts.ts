@@ -3,6 +3,7 @@
 // Church calendar data lives here so it can be checked and corrected in one place.
 
 import { EthiopianDate, fromEthiopian, toEthiopian } from './ethiopianCalendar';
+import type { Mezmur } from '../types';
 
 /** Fasika (Orthodox Easter) for a Gregorian year: Julian computus, shifted to the Gregorian calendar. */
 export function fasika(year: number): Date {
@@ -132,4 +133,33 @@ export function nextMajorFeast(date: Date, withinDays = 60): { item: ChurchDayIt
     if (feast) return { item: feast, date: next, daysAway: i };
   }
   return null;
+}
+
+// ---------------- Matching mezmurs and films ---------------- //
+
+type MediaLike = Pick<Mezmur, 'id' | 'category' | 'titleAmharic' | 'titleEnglish' | 'descriptionAmharic' | 'descriptionEnglish' | 'views'>;
+
+/** Mezmurs and films that fit today's feasts (first) and fast, best matches first. */
+export function mediaForDay<M extends MediaLike, F extends MediaLike>(day: ChurchDay, mezmurs: M[], films: F[], limit = 4) {
+  const items = [...day.feasts, ...(day.fast ? [day.fast] : [])];
+  const score = (m: MediaLike) => {
+    let best = 0;
+    items.forEach((item, rank) => {
+      const text = `${m.titleAmharic} ${m.titleEnglish} ${m.descriptionAmharic} ${m.descriptionEnglish}`.toLowerCase();
+      let s = 0;
+      if (item.keywords?.some(k => text.includes(k.toLowerCase()))) s += 3;
+      if (item.categories?.includes(m.category)) s += 2;
+      if (s) best = Math.max(best, s + (items.length - rank)); // earlier (more important) items weigh more
+    });
+    return best;
+  };
+  const ranked = <T extends MediaLike>(list: T[], type: 'mezmur' | 'film') =>
+    list.map(item => ({ item, type, score: score(item) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score || (b.item.views || 0) - (a.item.views || 0));
+  const m = ranked(mezmurs, 'mezmur');
+  const f = ranked(films, 'film');
+  // Mostly mezmurs, with one film when one fits.
+  const picked = [...m.slice(0, f.length ? limit - 1 : limit), ...f.slice(0, 1)];
+  return picked.length < limit ? [...picked, ...m.slice(picked.length, limit)].slice(0, limit) : picked;
 }
