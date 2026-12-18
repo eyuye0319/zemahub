@@ -31,7 +31,7 @@ Runtime data (users, sessions, comments) is stored in `data/zemahub_db.json` (gi
 `render.yaml` deploys the app on Render's free plan. Create a free MongoDB Atlas cluster, then in Render choose **New → Blueprint**, pick this repository, and fill in `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and (for the chat assistant) `GEMINI_API_KEY`. Every `git push` to `main` redeploys.
 
 ## AI chat assistant
-Set `GEMINI_API_KEY` (a free key from https://aistudio.google.com/apikey) to turn the assistant on; without it the chat button is hidden. `GEMINI_MODEL` optionally picks the model (default `gemini-3.5-flash`). The key stays on the server. To stay within the free quota, each visitor can send 20 messages per 10 minutes and the whole site 10 per minute. The assistant's instructions and catalog knowledge live in `server/chatbot.ts`.
+Set `GEMINI_API_KEY` (a free key from https://aistudio.google.com/apikey) to turn the assistant on; without it the chat button is hidden. `GEMINI_MODEL` optionally picks the model (default `gemini-3.1-flash-lite`). The key stays on the server. To stay within the free quota, each visitor can send 20 messages per 10 minutes and the whole site 10 per minute. The assistant's instructions and catalog knowledge live in `server/chatbot.ts`.
 
 ## Mobile app
 An Android app (Expo, React Native) lives in `mobile/` and uses the same API. It is still in progress: development is paused for now and will continue once device testing is possible.

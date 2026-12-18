@@ -4,7 +4,8 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { ChatMessage, Language, Mezmur, SpiritualFilm } from '../src/types';
 
-const DEFAULT_MODEL = 'gemini-3.5-flash';
+// Flash-Lite answers in a few seconds; larger models took over 30s per chat reply in testing.
+const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 
 let client: GoogleGenAI | null = null;
 
