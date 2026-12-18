@@ -50,3 +50,26 @@ export function splitReply(reply: string): ReplyPart[] {
   if (rest) parts.push({ kind: 'text', text: rest });
   return parts;
 }
+
+// ---------------- Voice messages ---------------- //
+
+/** True when this browser can record from the microphone. */
+export const canRecordVoice = () =>
+  typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+
+const toBase64 = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+/** Sends a recorded voice message to the server and returns the words that were spoken. */
+export async function transcribeVoice(recording: Blob, lang: Language): Promise<string> {
+  const { text } = await api<{ text: string }>('/api/chat/transcribe', {
+    method: 'POST',
+    body: { audio: await toBase64(recording), mimeType: recording.type, lang }
+  });
+  return text;
+}
