@@ -131,3 +131,26 @@ export async function generateReply(turns: ChatMessage[], lang: Language, catalo
   });
   return (response.text || '').trim();
 }
+
+// ---------------- Reply clean-up ---------------- //
+
+const REFERENCE = /\[\[(mezmur|film):([^\]\s]+)\]\]/g;
+const MAX_REFERENCES = 4;
+
+/** Keeps only references to real catalog items (no duplicates, at most 4), so every card works. */
+export function keepKnownReferences(reply: string, catalog: ChatCatalog): string {
+  const known = new Set([
+    ...catalog.mezmurs.map(m => `mezmur:${m.id}`),
+    ...catalog.films.map(f => `film:${f.id}`)
+  ]);
+  const seen = new Set<string>();
+  return reply
+    .replace(REFERENCE, (match, type: string, id: string) => {
+      const key = `${type}:${id}`;
+      if (!known.has(key) || seen.has(key) || seen.size >= MAX_REFERENCES) return '';
+      seen.add(key);
+      return match;
+    })
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
