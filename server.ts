@@ -1029,6 +1029,23 @@ app.get("/robots.txt", (req, res) => {
   ].join("\n"));
 });
 
+// Every mezmur and film has its own /watch page; listing them lets search engines find each one.
+app.get("/sitemap.xml", (req, res) => {
+  const base = siteUrl(req);
+  const day = (iso?: string) => (iso || new Date().toISOString()).slice(0, 10);
+  const entry = (loc: string, lastmod: string, priority: string) =>
+    `  <url><loc>${escapeHtml(loc)}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority></url>`;
+  const urls = [
+    entry(`${base}/`, day(), "1.0"),
+    ...db.mezmurs.map(m => entry(`${base}/watch/mezmur/${encodeURIComponent(m.id)}`, day(m.updatedAt), "0.8")),
+    ...db.films.map(f => entry(`${base}/watch/film/${encodeURIComponent(f.id)}`, day(f.updatedAt), "0.8")),
+    entry(`${base}/privacy`, day(), "0.2")
+  ];
+  res.type("application/xml").send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`
+  );
+});
+
 // Android App Links: lets links to /watch/... open in the ZemaHub app. ANDROID_SHA256_FINGERPRINTS holds the
 // app signing certificate fingerprint(s), comma-separated (from `eas credentials -p android` / Play Console).
 app.get("/.well-known/assetlinks.json", (req, res) => {
