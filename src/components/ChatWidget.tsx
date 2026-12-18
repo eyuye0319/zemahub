@@ -62,7 +62,13 @@ export default function ChatWidget({ currentLang }: ChatWidgetProps) {
   );
 }
 
-function Bubble({ role, children }: { role: ChatMessage['role']; children: React.ReactNode }) {
+interface BubbleProps {
+  key?: React.Key;
+  role: ChatMessage['role'];
+  children?: React.ReactNode;
+}
+
+function Bubble({ role, children }: BubbleProps) {
   const mine = role === 'user';
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
