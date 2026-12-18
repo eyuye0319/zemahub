@@ -939,7 +939,31 @@ app.get("/api/chat/status", (req, res) => {
   res.json({ enabled: isChatEnabled() });
 });
 
-app.post("/api/chat", async (req, res) => {
+// Protects the free Gemini quota: per visitor, and for the whole site.
+const chatAttempts = new Map<string, { count: number; resetAt: number }>();
+let siteChatWindow = { count: 0, resetAt: 0 };
+function chatRateLimit(req: Request, res: Response, next: NextFunction) {
+  const now = Date.now();
+  if (siteChatWindow.resetAt < now) siteChatWindow = { count: 0, resetAt: now + 60 * 1000 };
+  if (siteChatWindow.count >= 10) {
+    res.status(429).json({ error: "The assistant is busy right now. Please try again in a minute." });
+    return;
+  }
+  const key = req.ip || "unknown";
+  const entry = chatAttempts.get(key);
+  if (!entry || entry.resetAt < now) {
+    chatAttempts.set(key, { count: 1, resetAt: now + 10 * 60 * 1000 });
+  } else if (entry.count >= 20) {
+    res.status(429).json({ error: "You have sent many messages. Please wait a few minutes and try again." });
+    return;
+  } else {
+    entry.count++;
+  }
+  siteChatWindow.count++;
+  next();
+}
+
+app.post("/api/chat", chatRateLimit, async (req, res) => {
   if (!isChatEnabled()) {
     res.status(503).json({ error: "The chat assistant is not available right now." });
     return;
