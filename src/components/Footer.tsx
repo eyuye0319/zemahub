@@ -201,10 +201,8 @@ export default function Footer({ currentLang, onLanguageChange, onNavigate }: Fo
             </a>
           </p>
 
-          {/* Explicit Developer Attribution */}
+          {/* Source code link */}
           <div className="flex items-center gap-2 bg-[#26060E] px-4 py-2 rounded-xl border border-gold-500/30 text-parchment-200">
-            <span>{currentLang === 'am' ? 'የተዘጋጀው በ' : 'Developed by'} <strong className="text-gold-400 font-semibold">Wubgzer Alemayehu</strong></span>
-            <span className="text-gold-500/40">•</span>
             <a
               href="https://github.com/eyuye0319"
               target="_blank"
