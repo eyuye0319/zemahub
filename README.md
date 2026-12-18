@@ -35,7 +35,7 @@ A bilingual digital sanctuary dedicated to discovering, searching, streaming, an
 - **Comments**: Signed-in users comment on any mezmur or film; users delete their own comments, admins moderate all of them.
 - **Sharing**: Share to WhatsApp, Telegram, Facebook, X, the phone share sheet, or copy a link. Shared links open the item directly and show a title and thumbnail preview.
 - **AI Chat Assistant**: A chat button in the bottom-right corner, powered by Google Gemini. It recommends mezmurs and films from the catalog as playable cards, answers questions about the Ethiopian Orthodox Tewahedo faith, and explains how to use the site, in Amharic or English. Visitors can type or tap the microphone and speak.
-- **Admin Dashboard**: A separate dashboard at `/admin` to manage the catalog, user roles, and comments.
+- **Admin Dashboard**: A separate dashboard at `/admin` to manage the catalog, user roles, and comments. Pasting a YouTube link shows the video's real title and channel and warns if it is already in the catalog; **Fill in with AI** drafts the Amharic and English titles, descriptions, singer, category and language for the admin to check, and flags videos that may not be Orthodox content.
 - **Installable App**: Install ZemaHub to a phone or computer from the browser (Install app button; on iPhone: Share → Add to Home Screen). The site keeps working on a weak or dropped connection; videos need internet.
 - **Search Engines**: `robots.txt`, a `sitemap.xml` of every mezmur and film page, per-page descriptions, canonical links and video structured data.
 - **Privacy**: Bilingual privacy policy at `/privacy`; users can delete their account from the website or the app.
@@ -76,4 +76,6 @@ Authenticate with `Authorization: Bearer <token>` (returned by register/login). 
 | `POST /api/chat` | public | `{ messages, lang }` → `{ reply }` (rate-limited) |
 | `POST /api/chat/transcribe` | public | `{ audio (base64), mimeType, lang }` → `{ text }` (rate-limited) |
 | `POST/PUT/DELETE /api/mezmur`, `/api/films` | admin | manage catalog |
+| `GET /api/admin/youtube-info?id=` | admin | YouTube title, channel and duplicate check |
+| `POST /api/admin/draft-entry` | admin | `{ kind, videoTitle, channel }` → AI-drafted bilingual entry |
 | `GET /api/admin/users`, `PATCH/DELETE /api/admin/users/:id`, `GET /api/admin/comments` | admin | users & moderation |
