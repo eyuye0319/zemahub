@@ -13,7 +13,7 @@ A bilingual digital sanctuary dedicated to discovering, searching, streaming, an
 - **Accounts**: Users register and sign in with email and password; admins and regular users have separate permissions.
 - **Comments**: Signed-in users comment on any mezmur or film; users delete their own comments, admins moderate all of them.
 - **Sharing**: Share to WhatsApp, Telegram, Facebook, X, the phone share sheet, or copy a link. Shared links open the item directly and show a title and thumbnail preview.
-- **AI Chat Assistant**: A chat button in the bottom-right corner, powered by Google Gemini. It recommends mezmurs and films from the catalog as playable cards, answers questions about the Ethiopian Orthodox Tewahedo faith, and explains how to use the site, in Amharic or English.
+- **AI Chat Assistant**: A chat button in the bottom-right corner, powered by Google Gemini. It recommends mezmurs and films from the catalog as playable cards, answers questions about the Ethiopian Orthodox Tewahedo faith, and explains how to use the site, in Amharic or English. Visitors can type or tap the microphone and speak.
 - **Admin Dashboard**: A separate dashboard at `/admin` to manage the catalog, user roles, and comments.
 - **Privacy**: Bilingual privacy policy at `/privacy`; users can delete their account from the website or the app.
 
@@ -31,7 +31,7 @@ Runtime data (users, sessions, comments) is stored in `data/zemahub_db.json` (gi
 `render.yaml` deploys the app on Render's free plan. Create a free MongoDB Atlas cluster, then in Render choose **New → Blueprint**, pick this repository, and fill in `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and (for the chat assistant) `GEMINI_API_KEY`. Every `git push` to `main` redeploys.
 
 ## AI chat assistant
-Set `GEMINI_API_KEY` (a free key from https://aistudio.google.com/apikey) to turn the assistant on; without it the chat button is hidden. `GEMINI_MODEL` optionally picks the model (default `gemini-3.1-flash-lite`). The key stays on the server. To stay within the free quota, each visitor can send 20 messages per 10 minutes and the whole site 10 per minute. The assistant's instructions and catalog knowledge live in `server/chatbot.ts`.
+Set `GEMINI_API_KEY` (a free key from https://aistudio.google.com/apikey) to turn the assistant on; without it the chat button is hidden. `GEMINI_MODEL` optionally picks the model (default `gemini-3.1-flash-lite`). The key stays on the server. To stay within the free quota, each visitor can send 20 messages per 10 minutes and the whole site 10 per minute. Voice messages (up to 60 seconds) are recorded in the browser and turned into text by Gemini; the visitor checks the text before sending. The assistant's instructions and catalog knowledge live in `server/chatbot.ts`.
 
 ## Mobile app
 An Android app (Expo, React Native) lives in `mobile/` and uses the same API. It is still in progress: development is paused for now and will continue once device testing is possible.
@@ -51,6 +51,7 @@ Authenticate with `Authorization: Bearer <token>` (returned by register/login). 
 | `POST /api/share/:type/:id` | public | record a share |
 | `GET /api/chat/status` | public | `{ enabled }`: whether the chat assistant is configured |
 | `POST /api/chat` | public | `{ messages, lang }` → `{ reply }` (rate-limited) |
+| `POST /api/chat/transcribe` | public | `{ audio (base64), mimeType, lang }` → `{ text }` (rate-limited) |
 | `POST/PUT/DELETE /api/mezmur`, `/api/films` | admin | manage catalog |
 | `GET /api/admin/users`, `PATCH/DELETE /api/admin/users/:id`, `GET /api/admin/comments` | admin | users & moderation |
 
