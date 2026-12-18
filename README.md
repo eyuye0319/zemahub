@@ -4,6 +4,24 @@ A bilingual digital sanctuary dedicated to discovering, searching, streaming, an
 
 **Live site:** https://zemahub-orthodox.onrender.com/
 
+## Screenshots
+
+![ZemaHub home page](docs/screenshots/home.png)
+
+| Mezmur catalog | Spiritual films |
+|---|---|
+| ![Mezmur page with filters](docs/screenshots/mezmur.png) | ![Spiritual films page](docs/screenshots/films.png) |
+
+| Media player | Amharic version |
+|---|---|
+| ![Media player with details, related films and comments](docs/screenshots/player.png) | ![Home page in Amharic](docs/screenshots/home-amharic.png) |
+
+**AI assistant:** recommends mezmurs and films as playable cards, in English or Amharic, typed or spoken.
+
+| Desktop | Phone (Amharic) |
+|---|---|
+| ![AI assistant recommending St. Mary mezmurs](docs/screenshots/assistant.png) | <img src="docs/screenshots/phone-assistant-amharic.png" alt="AI assistant answering in Amharic on a phone" width="300"> |
+
 ## Features
 - **Bilingual Experience**: Seamless Amharic (አማርኛ) and English localization.
 - **Mezmur Discovery**: Search and filter by category (Mariam, Trinity, Angels, Great Lent, Fast of Assumption, etc.), singer/choir, language, and release year.
