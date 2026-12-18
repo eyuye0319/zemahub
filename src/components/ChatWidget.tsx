@@ -235,10 +235,10 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
         <button
           onClick={() => setIsOpen(true)}
           aria-label={t.chatOpen}
-          className="group flex items-center gap-2 h-14 pl-4 pr-5 rounded-full bg-gradient-to-br from-burgundy-700 to-burgundy-900 text-gold-300 border border-gold-500/60 shadow-xl gold-glow hover:from-burgundy-600 hover:to-burgundy-800 transition-all cursor-pointer"
+          className="group flex items-center justify-center gap-2 h-14 w-14 sm:w-auto sm:pl-4 sm:pr-5 rounded-full bg-gradient-to-br from-burgundy-700 to-burgundy-900 text-gold-300 border border-gold-500/60 shadow-xl gold-glow hover:from-burgundy-600 hover:to-burgundy-800 transition-all cursor-pointer"
         >
           <MessageCircle className="w-6 h-6" />
-          <span className="text-sm font-semibold">{t.chatOpen}</span>
+          <span className="hidden sm:inline text-sm font-semibold">{t.chatOpen}</span>
         </button>
       )}
     </div>
