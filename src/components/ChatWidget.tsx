@@ -1,9 +1,10 @@
 // src/components/ChatWidget.tsx
 // The AI chat assistant: a floating button in the bottom-right corner that opens a chat panel.
 import React, { useState } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, X } from 'lucide-react';
 import { Language } from '../types';
 import { translations } from '../i18n/translations';
+import EthiopianCross from './EthiopianCross';
 
 interface ChatWidgetProps {
   currentLang: Language;
@@ -15,6 +16,32 @@ export default function ChatWidget({ currentLang }: ChatWidgetProps) {
 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3">
+      {isOpen && (
+        <div className="w-[min(24rem,calc(100vw-2rem))] h-[min(36rem,calc(100vh-6rem))] bg-[#1C050B] text-parchment-100 border border-gold-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          {/* Header */}
+          <div className="px-4 py-3 bg-burgundy-950/90 border-b border-gold-500/30 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2 rounded-lg bg-gold-500/15 text-gold-400 border border-gold-500/30">
+                <EthiopianCross size={18} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-serif font-bold text-sm text-gold-300 truncate">{t.chatTitle}</h3>
+                <p className="text-[11px] text-parchment-400 truncate">{t.chatSubtitle}</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setIsOpen(false)}
+              title={t.chatClose}
+              className="p-2 rounded-lg text-parchment-400 hover:text-white hover:bg-burgundy-900/60 transition-all cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4" />
+        </div>
+      )}
+
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
