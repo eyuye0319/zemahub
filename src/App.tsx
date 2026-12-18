@@ -256,6 +256,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
             onPlayMezmur={handlePlayMezmur}
             onSelectMezmur={handlePlayMezmur}
+            onPlayAll={(list) => handlePlayAll(list.map(item => ({ item, type: 'mezmur' })))}
           />
         )}
 

@@ -1,7 +1,7 @@
 // src/pages/MezmurView.tsx
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
-  Search, Filter, Music2, RotateCcw, SlidersHorizontal, Sparkles, Layers, Check 
+  Search, Filter, Music2, RotateCcw, SlidersHorizontal, Sparkles, Layers, Check, ListMusic 
 } from 'lucide-react';
 import { Mezmur, CategoryInfo, SingerArtist, Language } from '../types';
 import { translations } from '../i18n/translations';
@@ -19,6 +19,8 @@ interface MezmurViewProps {
   onToggleFavorite: (id: string) => void;
   onPlayMezmur: (m: Mezmur) => void;
   onSelectMezmur: (m: Mezmur) => void;
+  /** Plays the listed mezmurs one after another. */
+  onPlayAll?: (mezmurs: Mezmur[]) => void;
 }
 
 export default function MezmurView({
@@ -30,7 +32,8 @@ export default function MezmurView({
   initialCategory,
   onToggleFavorite,
   onPlayMezmur,
-  onSelectMezmur
+  onSelectMezmur,
+  onPlayAll
 }: MezmurViewProps) {
   const t = translations[currentLang];
 
@@ -257,6 +260,16 @@ export default function MezmurView({
           <p>
             {currentLang === 'am' ? 'የተገኙ መዝሙራት፦' : 'Showing'} <strong className="text-burgundy-900 font-bold">{filteredMezmurs.length}</strong> {t.totalMezmurs}
           </p>
+
+          {onPlayAll && filteredMezmurs.length > 1 && (
+            <button
+              onClick={() => onPlayAll(filteredMezmurs)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-burgundy-800 hover:bg-burgundy-700 text-gold-300 font-bold cursor-pointer transition-all"
+            >
+              <ListMusic className="w-4 h-4" />
+              <span>{t.playAll} ({filteredMezmurs.length})</span>
+            </button>
+          )}
 
           <label className="flex items-center gap-2 cursor-pointer select-none font-medium text-burgundy-900">
             <input
