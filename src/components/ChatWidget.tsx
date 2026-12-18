@@ -225,6 +225,9 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
               <Send className="w-5 h-5" />
             </button>
           </form>
+          <p className="px-3 pb-2.5 bg-burgundy-950/60 text-[10px] leading-snug text-parchment-500 text-center">
+            {t.chatDisclaimer}
+          </p>
         </div>
       )}
 
