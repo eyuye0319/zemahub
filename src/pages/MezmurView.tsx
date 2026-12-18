@@ -39,6 +39,7 @@ export default function MezmurView({
   const [selectedLanguage, setSelectedLanguage] = useState<string>('all');
   const [selectedYear, setSelectedYear] = useState<string>('all');
   const [selectedSinger, setSelectedSinger] = useState<string>('all');
+  const [lyricsOnly, setLyricsOnly] = useState(false);
   const [sortBy, setSortBy] = useState<'newest' | 'most_viewed' | 'oldest' | 'alphabetical'>('newest');
 
   useEffect(() => {
@@ -77,6 +78,8 @@ export default function MezmurView({
         if (!sMatch) return false;
       }
 
+      if (lyricsOnly && !m.lyrics?.trim()) return false;
+
       return true;
     }).sort((a, b) => {
       if (sortBy === 'most_viewed') {
@@ -92,7 +95,7 @@ export default function MezmurView({
       }
       return b.year - a.year || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [mezmurs, searchQuery, selectedCategory, selectedLanguage, selectedYear, selectedSinger, sortBy, currentLang]);
+  }, [mezmurs, searchQuery, selectedCategory, selectedLanguage, selectedYear, selectedSinger, lyricsOnly, sortBy, currentLang]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -100,10 +103,11 @@ export default function MezmurView({
     setSelectedLanguage('all');
     setSelectedYear('all');
     setSelectedSinger('all');
+    setLyricsOnly(false);
     setSortBy('newest');
   };
 
-  const isFiltered = searchQuery || selectedCategory !== 'all' || selectedLanguage !== 'all' || selectedYear !== 'all' || selectedSinger !== 'all';
+  const isFiltered = searchQuery || selectedCategory !== 'all' || selectedLanguage !== 'all' || selectedYear !== 'all' || selectedSinger !== 'all' || lyricsOnly;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 pb-24">
@@ -253,6 +257,16 @@ export default function MezmurView({
           <p>
             {currentLang === 'am' ? 'የተገኙ መዝሙራት፦' : 'Showing'} <strong className="text-burgundy-900 font-bold">{filteredMezmurs.length}</strong> {t.totalMezmurs}
           </p>
+
+          <label className="flex items-center gap-2 cursor-pointer select-none font-medium text-burgundy-900">
+            <input
+              type="checkbox"
+              checked={lyricsOnly}
+              onChange={(e) => setLyricsOnly(e.target.checked)}
+              className="w-4 h-4 accent-[#8c1d36] cursor-pointer"
+            />
+            <span>{t.filterWithLyrics}</span>
+          </label>
 
           {isFiltered && (
             <button
