@@ -128,6 +128,14 @@ export default function ChatWidget({ currentLang, mezmurs, films, onSelectMedia 
     } catch {}
   }, [messages]);
 
+  // Grow the message box with its text (typed or spoken), up to its maximum height.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [draft, voice, isOpen]);
+
   // Keep the newest message in view.
   useEffect(() => {
     const el = scrollRef.current;
