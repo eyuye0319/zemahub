@@ -26,5 +26,8 @@ services:
       # SHA-256 fingerprint of the Android app signing key (for App Links); set after the first app build.
       - key: ANDROID_SHA256_FINGERPRINTS
         sync: false
+      # Gemini API key for the AI chat assistant (free key: https://aistudio.google.com/apikey).
+      - key: GEMINI_API_KEY
+        sync: false
       - key: ADMIN_NAME
         value: ZemaHub Admin
