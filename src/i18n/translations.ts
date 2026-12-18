@@ -226,6 +226,10 @@ export const translations = {
     adminNoComments: 'እስካሁን ምንም አስተያየት አልተሰጠም።',
     adminJoined: 'የተመዘገቡበት',
 
+    // Install as an app
+    installApp: 'መተግበሪያውን ይጫኑ',
+    installIosHint: 'በiPhone ላይ ለመጫን፦ በSafari የ"Share" ምልክቱን ይንኩና "Add to Home Screen" ይምረጡ።',
+
     // AI chat assistant
     chatOpen: 'ረዳቱን ይጠይቁ',
     chatTitle: 'የዜማሀብ ረዳት',
@@ -472,6 +476,10 @@ export const translations = {
     adminYou: 'You',
     adminNoComments: 'No comments have been posted yet.',
     adminJoined: 'Joined',
+
+    // Install as an app
+    installApp: 'Install app',
+    installIosHint: 'To install on iPhone: tap the Share button in Safari, then "Add to Home Screen".',
 
     // AI chat assistant
     chatOpen: 'Ask the assistant',
